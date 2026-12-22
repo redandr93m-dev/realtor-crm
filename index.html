@@ -75,7 +75,7 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 .btn-danger{background:#F6D5D3;color:#7A1F1C}
 [data-theme="dark"] .btn-danger{background:#4A2321;color:#F0A6A2}
 .link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.link-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;background:var(--input-bg);cursor:pointer}
+.link-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;background:var(--input-bg);cursor:pointer;font-family:inherit}
 .link-btn:active{transform:scale(.97)}
 .link-btn svg{width:16px;height:16px;flex:0 0 auto}
 .link-btn .ico-phone{color:#2E7D5B;display:inline-flex}
@@ -202,6 +202,7 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 
 <input type="file" id="import-file" accept="application/json,.json" style="display:none">
 <input type="file" id="photo-file" accept="image/*" multiple style="display:none">
+<input type="file" id="vcf-file" accept=".vcf,text/vcard" style="display:none">
 
 <script>
 const STORAGE_KEY = 'realtor_crm_v1';
@@ -209,6 +210,9 @@ const THEME_KEY = 'realtor_crm_theme';
 const PIN_KEY = 'realtor_crm_pin';
 const LAST_BACKUP_KEY = 'realtor_crm_last_backup';
 const HIDDEN_KEY = 'realtor_hidden_links_v1';
+const PROFILE_KEY = 'realtor_profile_v1';
+const METRO_CACHE_KEY = 'metro_stations_moscow_v1';
+const GEO_CACHE_PREFIX = 'geo_';
 
 const DEAL_STATUSES = [
   { key:'new', label:'Новый' },
@@ -329,6 +333,198 @@ function statusOfClient(c){ return CLIENT_STATUSES.find(s=>s.key===(c.status||'n
 function typeOfClient(c){ return CLIENT_TYPES.find(t=>t.value===(c.type||'buyer')) || CLIENT_TYPES[0]; }
 function parsePrice(v){ const n = digitsOnly(v); return n ? parseInt(n, 10) : 0; }
 
+/* ---------- Профиль риелтора ---------- */
+function getProfile(){
+  try{
+    const raw = localStorage.getItem(PROFILE_KEY);
+    const p = raw ? JSON.parse(raw) : {};
+    return Object.assign({ sharePercent: 45, city: 'Москва' }, p || {});
+  }catch(e){
+    return { sharePercent: 45, city: 'Москва' };
+  }
+}
+function saveProfile(p){ try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }catch(e){} }
+function buildVCard(p){
+  const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+  if(p.name) lines.push('FN:' + p.name);
+  if(p.company) lines.push('ORG:' + p.company);
+  if(p.title) lines.push('TITLE:' + p.title);
+  if(p.phone) lines.push('TEL;TYPE=CELL:' + p.phone.replace(/\s+/g, ''));
+  if(p.email) lines.push('EMAIL:' + p.email);
+  if(p.office) lines.push('ADR:;;' + p.office + ';;;;');
+  if(p.vk) lines.push('URL:' + (p.vk.startsWith('http') ? p.vk : ('https://vk.com/' + p.vk.replace(/^@/, ''))));
+  lines.push('END:VCARD');
+  return lines.join('\r\n');
+}
+async function shareProfileVCard(){
+  const p = getProfile();
+  if(!p.name && !p.phone){ showToast('Сначала заполните профиль'); return; }
+  const vcf = buildVCard(p);
+  try{
+    if(typeof File !== 'undefined'){
+      const file = new File([vcf], 'contact.vcf', { type: 'text/vcard' });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        await navigator.share({ files: [file], title: p.name || 'Контакт', text: 'Мой контакт' });
+        return;
+      }
+    }
+  }catch(e){}
+  try{
+    const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'contact.vcf';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    showToast('Файл контакта сохранён — откройте и сохраните в телефонную книгу');
+  }catch(e){ showToast('Не удалось сохранить контакт'); }
+}
+function openProfileForm(){
+  const p = getProfile();
+  openForm({
+    title: 'Мой профиль',
+    fields: [
+      { name:'name', label:'Имя', placeholder:'Андрей Красильников' },
+      { name:'title', label:'Должность', placeholder:'Риелтор' },
+      { name:'company', label:'Компания', placeholder:'Агентство недвижимости' },
+      { name:'phone', label:'Телефон', type:'tel', placeholder:'+7 900 000-00-00' },
+      { name:'email', label:'E-mail', type:'email', placeholder:'name@mail.ru' },
+      { name:'vk', label:'ВК', placeholder:'vk.com/id... или ник' },
+      { name:'tg', label:'Telegram', placeholder:'@nickname или t.me/...' },
+      { name:'max', label:'MAX', placeholder:'max.ru/... или ник' },
+      { name:'office', label:'Адрес офиса', placeholder:'Москва, ул. ...' },
+      { name:'sharePercent', label:'Моя доля от комиссии, %', type:'number', defaultValue: 45 },
+      { name:'city', label:'Город (для поиска метро)', defaultValue:'Москва' }
+    ],
+    values: p,
+    onSubmit: (data) => {
+      data.sharePercent = parseInt(digitsOnly(data.sharePercent) || '45', 10) || 45;
+      saveProfile(Object.assign({}, p, data));
+      showToast('Профиль сохранён');
+    }
+  });
+}
+
+/* ---------- Комиссия ---------- */
+function parseCommission(commissionStr, priceStr){
+  const price = parsePrice(priceStr);
+  const raw = String(commissionStr||'').trim();
+  const sharePercent = getProfile().sharePercent || 45;
+  if(!raw) return { percent: 0, amount: 0, sharePercent, shareAmount: 0 };
+  const num = parseInt(digitsOnly(raw) || '0', 10);
+  const hasPercentSign = /%/.test(raw);
+  const hasCurrency = /₽|руб|р\./i.test(raw);
+  let percent = 0, amount = 0;
+  if(hasPercentSign || (!hasCurrency && num <= 100)){
+    percent = num;
+    amount = Math.round(price * percent / 100);
+  } else {
+    amount = num;
+    percent = price > 0 ? Math.round(amount / price * 1000) / 10 : 0;
+  }
+  const shareAmount = Math.round(amount * sharePercent / 100);
+  return { percent, amount, sharePercent, shareAmount };
+}
+function formatCommissionLine(obj){
+  const c = parseCommission(obj.commission, obj.amount != null ? obj.amount : obj.price);
+  if(!c.amount && !c.percent) return '';
+  return `🏦 ${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽ · 💼 ${c.sharePercent}% = ${c.shareAmount.toLocaleString('ru-RU')} ₽`;
+}
+function updateCommissionHint(){
+  const el = $('commission-hint');
+  if(!el) return;
+  const comm = (modalBox.querySelector('[name="commission"]')||{}).value || '';
+  const price = (modalBox.querySelector('[name="price"]')||{}).value || '';
+  if(!comm.trim()){ el.textContent = ''; return; }
+  const c = parseCommission(comm, price);
+  el.textContent = `Агентство: ${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽ · Ваша доля ${c.sharePercent}% = ${c.shareAmount.toLocaleString('ru-RU')} ₽`;
+}
+
+/* ---------- Метро Москвы ---------- */
+function haversine(lat1, lon1, lat2, lon2){
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+async function geocodeAddress(q){
+  const key = GEO_CACHE_PREFIX + q.toLowerCase();
+  try{
+    const cached = localStorage.getItem(key);
+    if(cached) return JSON.parse(cached);
+  }catch(e){}
+  try{
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q);
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if(!res.ok) return null;
+    const arr = await res.json();
+    if(!arr || !arr.length) return null;
+    const item = { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon) };
+    try{ localStorage.setItem(key, JSON.stringify(item)); }catch(e){}
+    return item;
+  }catch(e){ return null; }
+}
+async function getMoscowMetroStations(){
+  try{
+    const raw = localStorage.getItem(METRO_CACHE_KEY);
+    if(raw){
+      const arr = JSON.parse(raw);
+      if(Array.isArray(arr) && arr.length) return arr;
+    }
+  }catch(e){}
+  try{
+    const res = await fetch('https://api.hh.ru/metro/1');
+    if(!res.ok) return [];
+    const data = await res.json();
+    const out = [];
+    (data.lines || []).forEach(line => {
+      (line.stations || []).forEach(st => {
+        if(st.lat != null && st.lng != null){
+          out.push({ name: st.name, lat: parseFloat(st.lat), lon: parseFloat(st.lng) });
+        }
+      });
+    });
+    try{ localStorage.setItem(METRO_CACHE_KEY, JSON.stringify(out)); }catch(e){}
+    return out;
+  }catch(e){ return []; }
+}
+function nearestStation(lat, lon, stations){
+  let best = null, bestDist = Infinity;
+  stations.forEach(st => {
+    const d = haversine(lat, lon, st.lat, st.lon);
+    if(d < bestDist){ bestDist = d; best = st; }
+  });
+  return best ? { name: best.name, distance: bestDist } : null;
+}
+function setFormField(name, value){
+  const el = modalBox.querySelector('[name="' + name + '"]');
+  if(el) el.value = value;
+}
+async function findMetroForForm(){
+  const addrEl = modalBox.querySelector('[name="address"]');
+  const addr = addrEl ? addrEl.value.trim() : '';
+  if(!addr){ showToast('Сначала введите адрес'); return; }
+  const city = getProfile().city || 'Москва';
+  const q = addr.toLowerCase().includes(city.toLowerCase()) ? addr : (city + ', ' + addr);
+  showToast('Ищу метро...');
+  const geo = await geocodeAddress(q);
+  if(!geo){ showToast('Адрес не найден'); return; }
+  const stations = await getMoscowMetroStations();
+  if(!stations.length){ showToast('Не удалось загрузить станции метро'); return; }
+  const st = nearestStation(geo.lat, geo.lon, stations);
+  if(!st){ showToast('Станция не найдена'); return; }
+  const distM = Math.round(st.distance);
+  const walkMin = Math.max(1, Math.round(distM / 83));
+  const transportMin = walkMin + 15;
+  setFormField('metro', st.name);
+  setFormField('metroDistance', distM);
+  setFormField('metroWalk', walkMin);
+  setFormField('metroTransport', transportMin);
+  showToast('Метро: ' + st.name + ', ' + distM + ' м');
+}
+
 /* ---------- Скрытие нерабочих кнопок мессенджеров ---------- */
 function getHiddenMap(){
   try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '{}') || {}; }
@@ -429,6 +625,63 @@ function attemptOpenChannel(e, href, channel, scope, id, afterFail){
 
   setTimeout(() => { try{ window.location.href = href; }catch(_){} }, 10);
 }
+
+/* ---------- Импорт контактов ---------- */
+async function importContactsFromPhone(){
+  if('contacts' in navigator && 'ContactsManager' in window){
+    try{
+      const contacts = await navigator.contacts.select(['name','tel'], { multiple: true });
+      if(!contacts || !contacts.length){ showToast('Контакты не выбраны'); return; }
+      let added = 0, skipped = 0;
+      contacts.forEach(c => {
+        const name = (c.name && c.name[0]) || 'Без имени';
+        const phone = (c.tel && c.tel[0]) || '';
+        const digits = digitsOnly(phone);
+        if(!digits){ skipped++; return; }
+        if(db.clients.some(cl => digitsOnly(cl.phone) === digits)){ skipped++; return; }
+        db.clients.push({ id: uid(), name, phone, type:'buyer', status:'new', lastContact: todayISO(), linkedObjects: [] });
+        added++;
+      });
+      saveDB(); render();
+      showToast('Добавлено: ' + added + ', пропущено: ' + skipped);
+      return;
+    }catch(e){ showToast('Доступ к контактам отклонён'); return; }
+  }
+  $('vcf-file').click();
+}
+function parseVCF(text){
+  const cards = text.split(/END:VCARD/i);
+  const out = [];
+  cards.forEach(card => {
+    if(!/BEGIN:VCARD/i.test(card)) return;
+    let name = '', phone = '';
+    card.split(/\r?\n/).forEach(line => {
+      if(/^FN[;:]/i.test(line)) name = line.split(':').slice(1).join(':').trim();
+      else if(/^TEL[;:]/i.test(line) && !phone) phone = line.split(':').slice(1).join(':').trim();
+    });
+    if(name || phone) out.push({ name: name || 'Без имени', phone });
+  });
+  return out;
+}
+$('vcf-file').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const contacts = parseVCF(reader.result || '');
+    let added = 0, skipped = 0;
+    contacts.forEach(c => {
+      const digits = digitsOnly(c.phone);
+      if(!digits || db.clients.some(cl => digitsOnly(cl.phone) === digits)){ skipped++; return; }
+      db.clients.push({ id: uid(), name: c.name, phone: c.phone, type:'buyer', status:'new', lastContact: todayISO(), linkedObjects: [] });
+      added++;
+    });
+    saveDB(); render();
+    showToast('Импортировано: ' + added + ', пропущено: ' + skipped);
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
 
 /* ---------- Данные ---------- */
 function loadDB(){
@@ -562,7 +815,7 @@ function renderObjects(){
       .filter(o => objectFilter==='all' || (o.status||'active')===objectFilter)
       .filter(o => {
         if(!q) return true;
-        const addrMatch = (o.address||'').toLowerCase().includes(q) || (o.district||'').toLowerCase().includes(q);
+        const addrMatch = (o.address||'').toLowerCase().includes(q) || (o.district||'').toLowerCase().includes(q) || (o.metro||'').toLowerCase().includes(q);
         const ownerPhoneMatch = qDigits.length >= 3 && digitsOnly(o.ownerPhone).includes(qDigits);
         const ownerMaxMatch = (o.ownerMax||'').toLowerCase().includes(q) ||
                               (qDigits.length >= 3 && digitsOnly(o.ownerMax).includes(qDigits));
@@ -610,12 +863,19 @@ function renderObjects(){
         ? `<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="o" data-id="${esc(o.id)}">🔕 Скрыто: ${esc(oHidden.map(ch => oTitles[ch] || ch).join(', '))} · Вернуть</button></div>`
         : '';
 
+      const metroLine = o.metro
+        ? `<div class="meta">🚇 ${esc(o.metro)}${o.metroDistance?' · '+esc(o.metroDistance)+' м':''}${o.metroWalk?' · ~'+esc(o.metroWalk)+' мин пешком':''}${o.metroTransport?' · ~'+esc(o.metroTransport)+' мин на транспорте':''}</div>`
+        : '';
+
+      const commLine = formatCommissionLine(o);
+
       return `<div class="card" data-action="edit-object" data-id="${esc(o.id)}">
         ${photoHtml}
         <div class="row"><h3>${esc(o.address)}</h3><span class="badge ${badgeClass}">${esc(st.label)}</span></div>
         <div class="price">${esc(o.price)}</div>
         ${metaParts.length?`<div class="meta">${esc(metaParts.join(' · '))}</div>`:''}
-        ${o.commission?`<div class="meta">Комиссия: ${esc(o.commission)}</div>`:''}
+        ${metroLine}
+        ${commLine?`<div class="meta">${esc(commLine)}</div>`:''}
         ${o.note?`<div class="meta">${esc(o.note)}</div>`:''}
         ${ownerLinks.length?`<div class="link-row">${ownerLinks.join('')}</div>`:''}
         ${oHiddenRow}
@@ -633,7 +893,7 @@ function renderClients(){
     ${CLIENT_STATUSES.map(s => `<button class="chip ${clientFilter===s.key?'active':''}" data-action="client-filter" data-filter="${s.key}">${s.label}</button>`).join('')}
     <button class="chip ${clientFilter==='nostalk'?'active':''}" data-action="client-filter" data-filter="nostalk">Давно не связывались</button>
   </div>`;
-  main.innerHTML = searchHtml('Имя, телефон, MAX, Telegram, ВК') + chips + `<div id="list"></div>`;
+  main.innerHTML = searchHtml('Имя, телефон, MAX, Telegram, ВК') + `<button class="btn btn-secondary" data-action="import-contacts" style="width:100%;margin-bottom:10px">📥 Импорт контактов из телефона</button>` + chips + `<div id="list"></div>`;
   const listEl = $('list');
 
   function draw(){
@@ -678,6 +938,7 @@ function renderClients(){
       if(chLinks.max && !isLinkHidden('c', c.id, 'max')) links.push(`<a class="link-btn" data-link-channel="max" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(chLinks.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
       if(chLinks.tg && !isLinkHidden('c', c.id, 'tg')) links.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(chLinks.tg)}"><span class="ico-tg">${ICONS.tg}</span> Telegram</a>`);
       if(c.phone) links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}"><span class="ico-copy">${ICONS.copy}</span> Копировать</button>`);
+      links.push(`<button class="link-btn" data-action="share-my-contact">📇 Мой контакт</button>`);
 
       const linkedDeals = db.deals.filter(d => String(d.clientId) === String(c.id));
       const badgeClass = st.key==='deal'?'':(st.key==='fail'?'red':'');
@@ -759,10 +1020,11 @@ function renderDeals(){
       const idx = DEAL_STATUSES.findIndex(x => x.key === st.key);
       const canPrev = idx > 0;
       const canNext = idx < DEAL_STATUSES.length - 1;
+      const commLine = formatCommissionLine(d);
       return `<div class="card" data-action="edit-deal" data-id="${esc(d.id)}">
         <h3>${esc(d.title||'Сделка')}</h3>
         ${d.amount?`<div class="price">${esc(d.amount)}</div>`:''}
-        ${d.commission?`<div class="meta">Комиссия: ${esc(d.commission)}</div>`:''}
+        ${commLine?`<div class="meta">${esc(commLine)}</div>`:''}
         ${d.clientId?`<div class="meta">${esc(clientName(d.clientId))}</div>`:''}
         ${d.objectId?`<div class="meta">${esc(objectName(d.objectId))}</div>`:''}
         <div class="deal-move">
@@ -809,7 +1071,8 @@ function renderAnalyticsTab(){
     const payout = d.payoutDate || (d.createdAt ? d.createdAt.slice(0,7) : '');
     if(!payout) return;
     const month = payout.slice(0,7);
-    const amount = parsePrice(d.commission) || 0;
+    const c = parseCommission(d.commission, d.amount);
+    const amount = c.shareAmount || 0;
     incomeByMonth[month] = (incomeByMonth[month] || 0) + amount;
   });
 
@@ -857,8 +1120,20 @@ function renderMore(){
     ? `<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`
     : `<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;
   const pinSet = !!localStorage.getItem(PIN_KEY);
+  const p = getProfile();
+  const profileLine = [p.name, p.phone].filter(Boolean).join(' · ') || 'не заполнен';
 
   main.innerHTML = `
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Мой профиль</div>
+      <div class="meta">${esc(profileLine)}</div>
+      <div class="meta">Доля от комиссии: ${p.sharePercent}%</div>
+      <div class="more-actions">
+        <button class="btn btn-secondary" data-action="edit-profile">✎ Редактировать профиль</button>
+        <button class="btn btn-primary" data-action="share-profile">📇 Поделиться контактом (vCard)</button>
+      </div>
+    </div>
+
     <div class="more-card">
       <div class="section-title" style="margin-top:0">Внешний вид</div>
       <div class="more-actions">
@@ -902,6 +1177,8 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPh
   photoOriginal = withPhotos ? [...((values && values.photos) || [])] : null;
   photoAddedInDraft = [];
 
+  const hasMetro = fields.some(f => f.name === 'metro');
+
   const html = `
     <h2>${esc(formTitle)}</h2>
     <form id="modal-form">
@@ -915,20 +1192,26 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPh
       ${fields.map(f => {
         if(f.checklist) return '';
         const val = values && values[f.name]!=null ? values[f.name] : (f.defaultValue||'');
+        let prefix = '';
+        if(f.name === 'metro' && !f.noFinder){
+          prefix = `<button type="button" class="btn btn-secondary" id="metro-find-btn" style="width:100%;margin-bottom:8px">🚇 Найти метро по адресу</button>`;
+        }
         if(f.type === 'select'){
-          return `<div class="field"><label>${esc(f.label)}</label>
+          return prefix + `<div class="field"><label>${esc(f.label)}</label>
             <select name="${esc(f.name)}" ${f.required?'required':''}>
               ${(f.options||[]).map(o => `<option value="${esc(o.value)}" ${String(o.value)===String(val)?'selected':''}>${esc(o.label)}</option>`).join('')}
             </select></div>`;
         }
         if(f.type === 'textarea'){
-          return `<div class="field"><label>${esc(f.label)}</label>
+          return prefix + `<div class="field"><label>${esc(f.label)}</label>
             <textarea name="${esc(f.name)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${esc(val)}</textarea>
             ${f.voice ? '<button type="button" class="voice-btn" data-voice-target="'+esc(f.name)+'">🎤 Голосом</button>' : ''}
           </div>`;
         }
-        return `<div class="field"><label>${esc(f.label)}</label>
-          <input name="${esc(f.name)}" type="${esc(f.type||'text')}" value="${esc(val)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}"></div>`;
+        let hint = '';
+        if(f.name === 'commission') hint = `<div class="meta" id="commission-hint" style="margin-top:4px"></div>`;
+        return prefix + `<div class="field"><label>${esc(f.label)}</label>
+          <input name="${esc(f.name)}" type="${esc(f.type||'text')}" value="${esc(val)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${hint}</div>`;
       }).join('')}
       ${fields.some(f => f.checklist) ? '<div id="checklist-slot"></div>' : ''}
       <div class="modal-actions">
@@ -944,6 +1227,15 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPh
   if(withPhotos) drawPhotoGrid();
   if(fields.some(f => f.checklist)) drawChecklist(values && values.checklist);
   bindVoiceButtons();
+
+  if(hasMetro && $('metro-find-btn')) $('metro-find-btn').onclick = findMetroForForm;
+  if($('commission-hint')){
+    const commEl = modalBox.querySelector('[name="commission"]');
+    const priceEl = modalBox.querySelector('[name="price"]') || modalBox.querySelector('[name="amount"]');
+    if(commEl) commEl.addEventListener('input', updateCommissionHint);
+    if(priceEl) priceEl.addEventListener('input', updateCommissionHint);
+    updateCommissionHint();
+  }
 
   $('modal-cancel').onclick = () => { closeModal(); };
 
@@ -1068,9 +1360,13 @@ function openObjectForm(obj){
       { name:'area', label:'Площадь, м²', type:'number', placeholder:'54' },
       { name:'floor', label:'Этаж', type:'number', placeholder:'5' },
       { name:'floors', label:'Этажность', type:'number', placeholder:'12' },
-      { name:'commission', label:'Комиссия', placeholder:'5% / 300 000 ₽' },
+      { name:'commission', label:'Комиссия агентства (% или ₽)', placeholder:'5% или 300 000' },
       { name:'keysStatus', label:'Ключи', type:'select', options:keysOptions, defaultValue:'' },
       { name:'listingUrl', label:'Ссылка на объявление', placeholder:'https://...' },
+      { name:'metro', label:'Метро', placeholder:'Станция' },
+      { name:'metroDistance', label:'До метро, м', type:'number', placeholder:'350' },
+      { name:'metroWalk', label:'Пешком до метро, мин', type:'number', placeholder:'5' },
+      { name:'metroTransport', label:'На транспорте с запасом 15 мин', type:'number', placeholder:'20' },
       { name:'ownerName', label:'Собственник (имя)', placeholder:'Иван Иванов' },
       { name:'ownerPhone', label:'Собственник (телефон)', type:'tel', placeholder:'+7 900 000-00-00' },
       { name:'ownerMax', label:'Собственник (MAX)', placeholder:'max.ru/... или ник' },
@@ -1195,7 +1491,7 @@ function openDealForm(deal){
     fields: [
       { name:'title', label:'Название', required:true, placeholder:'Квартира на Тушинской' },
       { name:'amount', label:'Сумма', placeholder:'12 000 000 ₽' },
-      { name:'commission', label:'Комиссия', placeholder:'600 000 ₽' },
+      { name:'commission', label:'Комиссия агентства (% или ₽)', placeholder:'5% или 600 000' },
       { name:'clientId', label:'Клиент', type:'select', options:clientOptions },
       { name:'objectId', label:'Объект', type:'select', options:objectOptions },
       { name:'status', label:'Этап', type:'select', options:statusOptions, defaultValue:'new' },
@@ -1292,6 +1588,10 @@ main.addEventListener('click', (e) => {
       } else if(newPin) showToast('PIN должен быть 4–6 цифр');
     }
   }
+  else if(action === 'edit-profile') openProfileForm();
+  else if(action === 'share-profile') shareProfileVCard();
+  else if(action === 'share-my-contact') shareProfileVCard();
+  else if(action === 'import-contacts') importContactsFromPhone();
   else if(action === 'more-export') exportData();
   else if(action === 'more-export-csv') exportObjectsCSV();
   else if(action === 'more-export-csv-clients') exportClientsCSV();
@@ -1355,12 +1655,15 @@ function exportCSV(rows, filename){
   showToast('CSV-файл сохранён');
 }
 function exportObjectsCSV(){
-  const rows = [['Адрес','Цена','Тип','Статус','Район','Комнат','Площадь','Этаж','Этажность','Комиссия','Собственник','Телефон','MAX','Telegram','Ключи','Ссылка','Заметка']];
+  const rows = [['Адрес','Цена','Тип','Статус','Район','Комнат','Площадь','Этаж','Этажность','Комиссия агентства','Комиссия %','Комиссия сумма','Моя доля %','Моя доля сумма','Метро','До метро, м','Пешком, мин','На транспорте, мин','Собственник','Телефон','MAX','Telegram','Ключи','Ссылка','Заметка']];
   db.objects.forEach(o => {
+    const c = parseCommission(o.commission, o.price);
     rows.push([
       o.address||'', o.price||'', typeOfObject(o).label, statusOfObject(o).label,
       o.district||'', o.rooms||'', o.area||'', o.floor||'', o.floors||'',
-      o.commission||'', o.ownerName||'', o.ownerPhone||'', o.ownerMax||'', o.ownerTg||'',
+      o.commission||'', c.percent, c.amount, c.sharePercent, c.shareAmount,
+      o.metro||'', o.metroDistance||'', o.metroWalk||'', o.metroTransport||'',
+      o.ownerName||'', o.ownerPhone||'', o.ownerMax||'', o.ownerTg||'',
       o.keysStatus||'', o.listingUrl||'', o.note||''
     ]);
   });
@@ -1446,6 +1749,7 @@ function openSendSelectionModal(){
       if(o.district) extras.push(o.district);
       if(o.rooms) extras.push(o.rooms + ' комн.');
       if(o.area) extras.push(o.area + ' м²');
+      if(o.metro) extras.push('м. ' + o.metro + (o.metroWalk ? ' (~' + o.metroWalk + ' мин)' : ''));
       lines.push(`${i+1}. ${o.address} — ${o.price}${extras.length?' ('+extras.join(', ')+')':''} · ${tp}`);
       if(o.listingUrl) lines.push('   ' + o.listingUrl);
     });

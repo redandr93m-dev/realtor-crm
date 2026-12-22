@@ -1,1 +1,646 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E7D5B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CRM Риелтор</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#F7F5F0; --card:#FFFFFF; --text:#1F2A24; --muted:#7C857F;
+  --green:#2E7D5B; --mint:#BDEBD3; --peach:#FAD7B8; --border:#E6E2DA;
+  --danger:#D9534F; --shadow:0 6px 18px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+header .hint{font-size:12px;color:var(--muted);text-align:right}
+main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#EEF1EE;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav-btn{border:0;background:transparent;color:#6F7772;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;font-weight:600;border-radius:14px;font-family:inherit}
+.nav-ico{display:flex;align-items:center;justify-content:center;min-width:48px;height:28px;border-radius:999px;font-size:20px;font-weight:800}
+.nav-ico svg{width:22px;height:22px;display:block;fill:currentColor}
+.nav-btn.active{color:var(--text)}
+.nav-btn.active .nav-ico{background:var(--peach)}
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;width:56px;height:56px;border-radius:18px;border:0;background:var(--mint);color:#124531;font-size:30px;line-height:1;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-family:inherit}
+.fab.hidden{display:none}
+.search-box{margin:4px 0 12px}
+.search-box input{width:100%;border:1px solid #C9CFC9;border-radius:12px;padding:12px 14px;font-size:15px;background:#FAFAF7;color:var(--text);outline:none}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;font-size:16px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.04);border:1px solid #EFECE4;cursor:pointer}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:750}
+.card .price{color:var(--green);font-weight:800;margin-top:4px}
+.card .meta{color:var(--muted);font-size:13px;margin-top:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.section-title{font-weight:800;font-size:15px;margin:16px 0 8px}
+.kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch}
+.kanban-col{min-width:230px;max-width:230px;background:#EFEDE6;border-radius:16px;padding:10px;flex:0 0 auto}
+.kanban-col h4{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}
+.kanban-col .card{margin-bottom:8px;padding:11px;border-radius:13px}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#E8F4EE;color:var(--green)}
+.more-card{background:#fff;border-radius:16px;padding:14px;border:1px solid #EFECE4;margin-bottom:10px}
+.more-actions{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.btn{border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-primary{background:var(--green);color:#fff}
+.btn-secondary{background:#E8ECE8;color:var(--text)}
+.btn-danger{background:#F6D5D3;color:#7A1F1C}
+.btn-link{background:transparent;color:var(--green);padding:6px 0;text-align:left}
+.modal-overlay{position:fixed;inset:0;background:rgba(20,25,22,.45);z-index:60;display:none;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.15)}
+.modal h2{margin:0 0 12px;font-size:19px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:15px;background:#FAFAF8;color:var(--text);outline:none;font-family:inherit}
+.field textarea{min-height:72px;resize:vertical}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#1F2A24;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="page-title">Объекты</h1>
+    <div class="hint">офлайн-режим<br>данные на устройстве</div>
+  </header>
 
+  <main id="main"></main>
+
+  <button id="fab" class="fab" aria-label="Добавить">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="objects">
+      <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 3 3 11h3v9h5v-6h2v6h5v-9h3L12 3z"/></svg></span>
+      <span>Объекты</span>
+    </button>
+    <button class="nav-btn" data-tab="clients">
+      <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4zm9-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-1 0-2 .2-2.8.6.8 1 1.3 2.1 1.3 3.4v2h5v-2c0-2-1.6-4-3.5-4z"/></svg></span>
+      <span>Клиенты</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar">
+      <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8H5v10h14V10z"/></svg></span>
+      <span>Календарь</span>
+    </button>
+    <button class="nav-btn" data-tab="deals">
+      <span class="nav-ico">$</span>
+      <span>Сделки</span>
+    </button>
+    <button class="nav-btn" data-tab="more">
+      <span class="nav-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+      <span>Ещё</span>
+    </button>
+  </nav>
+</div>
+
+<div id="modal" class="modal-overlay">
+  <div class="modal" id="modal-box"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<input type="file" id="import-file" accept="application/json,.json" style="display:none">
+
+<script>
+const STORAGE_KEY = 'realtor_crm_v1';
+const DEAL_STATUSES = [
+  { key: 'new', label: 'Новый' },
+  { key: 'show', label: 'Показ' },
+  { key: 'contract', label: 'Договор' },
+  { key: 'closed', label: 'Закрыт' }
+];
+
+let db = { objects: [], clients: [], showings: [], deals: [] };
+let activeTab = 'objects';
+let searchQuery = '';
+let deferredPrompt = null;
+
+const $ = (id) => document.getElementById(id);
+const main = $('main');
+const title = $('page-title');
+const fab = $('fab');
+const modal = $('modal');
+const modalBox = $('modal-box');
+const toastEl = $('toast');
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+function showToast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        db.objects = Array.isArray(p.objects) ? p.objects : [];
+        db.clients = Array.isArray(p.clients) ? p.clients : [];
+        db.showings = Array.isArray(p.showings) ? p.showings : [];
+        db.deals = Array.isArray(p.deals) ? p.deals : [];
+      }
+    }
+  } catch (e) {}
+}
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+function findById(arr, id) {
+  return arr.find((x) => String(x.id) === String(id));
+}
+function objectName(id) {
+  const o = findById(db.objects, id);
+  return o ? o.address : '';
+}
+function clientName(id) {
+  const c = findById(db.clients, id);
+  return c ? c.name : '';
+}
+function formatDateRu(iso) {
+  if (!iso) return '';
+  const parts = String(iso).split('-');
+  if (parts.length !== 3) return iso;
+  return parts[2] + '.' + parts[1] + '.' + parts[0];
+}
+function normalizeArray() {
+  db.objects.forEach((o) => { if (!o.id) o.id = uid(); });
+  db.clients.forEach((c) => { if (!c.id) c.id = uid(); });
+  db.showings.forEach((s) => { if (!s.id) s.id = uid(); });
+  db.deals.forEach((d) => { if (!d.id) d.id = uid(); });
+}
+
+/* ---------- Рендер вкладок ---------- */
+function render() {
+  normalizeArray();
+  const titles = {
+    objects: 'Объекты',
+    clients: 'Клиенты',
+    calendar: 'Календарь',
+    deals: 'Сделки',
+    more: 'Ещё'
+  };
+  title.textContent = titles[activeTab] || 'CRM Риелтор';
+  document.querySelectorAll('.nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === activeTab);
+  });
+  fab.classList.toggle('hidden', activeTab === 'more');
+
+  if (activeTab === 'objects') renderObjects();
+  else if (activeTab === 'clients') renderClients();
+  else if (activeTab === 'calendar') renderCalendar();
+  else if (activeTab === 'deals') renderDeals();
+  else renderMore();
+}
+
+function searchHtml(placeholder) {
+  return `<div class="search-box"><input id="search-input" type="search" placeholder="${placeholder}" value="${esc(searchQuery)}"></div>`;
+}
+
+function bindSearch(cb) {
+  const input = $('search-input');
+  if (!input) return;
+  input.addEventListener('input', () => {
+    searchQuery = input.value;
+    cb();
+  });
+}
+
+function renderObjects() {
+  main.innerHTML = searchHtml('Поиск по адресу') + `<div id="list"></div>`;
+  const listEl = $('list');
+
+  function draw() {
+    const q = searchQuery.trim().toLowerCase();
+    const items = db.objects
+      .filter((o) => !q || (o.address || '').toLowerCase().includes(q) || (o.district || '').toLowerCase().includes(q))
+      .slice().reverse();
+
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty">Пока нет ни одного объекта</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map((o) => `
+      <div class="card" data-action="edit-object" data-id="${esc(o.id)}">
+        <h3>${esc(o.address)}</h3>
+        <div class="price">${esc(o.price)}</div>
+        <div class="meta">
+          ${o.district ? esc(o.district) : ''}${o.district && o.rooms ? ' · ' : ''}${o.rooms ? esc(o.rooms) + ' комн.' : ''}${o.area ? ' · ' + esc(o.area) + ' м²' : ''}
+        </div>
+        ${o.note ? `<div class="meta">${esc(o.note)}</div>` : ''}
+      </div>`).join('');
+  }
+
+  bindSearch(draw);
+  draw();
+}
+
+function renderClients() {
+  main.innerHTML = searchHtml('Поиск по имени или телефону') + `<div id="list"></div>`;
+  const listEl = $('list');
+
+  function draw() {
+    const q = searchQuery.trim().toLowerCase();
+    const items = db.clients
+      .filter((c) => !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
+      .slice().reverse();
+
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty">Пока нет ни одного клиента</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map((c) => `
+      <div class="card" data-action="edit-client" data-id="${esc(c.id)}">
+        <h3>${esc(c.name)}</h3>
+        <div class="price" style="color:var(--text)">${esc(c.phone)}</div>
+        ${c.budget ? `<div class="meta">Бюджет: ${esc(c.budget)}</div>` : ''}
+        ${c.note ? `<div class="meta">${esc(c.note)}</div>` : ''}
+      </div>`).join('');
+  }
+
+  bindSearch(draw);
+  draw();
+}
+
+function renderCalendar() {
+  const items = db.showings.slice().sort((a, b) => {
+    const ka = (a.date || '') + ' ' + (a.time || '');
+    const kb = (b.date || '') + ' ' + (b.time || '');
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+
+  if (!items.length) {
+    main.innerHTML = `<div class="empty">Здесь появится календарь показов</div>`;
+    return;
+  }
+
+  const groups = {};
+  items.forEach((s) => {
+    const d = s.date || 'Без даты';
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(s);
+  });
+
+  main.innerHTML = Object.keys(groups).sort().map((date) => {
+    const rows = groups[date].map((s) => `
+      <div class="card" data-action="edit-showing" data-id="${esc(s.id)}">
+        <div class="row">
+          <h3>${esc(s.time || '')}</h3>
+          ${s.date ? `<span class="badge">${esc(formatDateRu(s.date))}</span>` : ''}
+        </div>
+        ${s.objectId ? `<div class="meta">Объект: ${esc(objectName(s.objectId))}</div>` : ''}
+        ${s.clientId ? `<div class="meta">Клиент: ${esc(clientName(s.clientId))}</div>` : ''}
+        ${s.note ? `<div class="meta">${esc(s.note)}</div>` : ''}
+      </div>`).join('');
+    return `<div class="section-title">${date === 'Без даты' ? 'Без даты' : esc(formatDateRu(date))}</div>${rows}`;
+  }).join('');
+}
+
+function renderDeals() {
+  if (!db.deals.length) {
+    main.innerHTML = `<div class="empty">Здесь появится воронка сделок</div>`;
+    return;
+  }
+
+  main.innerHTML = `<div class="kanban">` + DEAL_STATUSES.map((st) => {
+    const cols = db.deals.filter((d) => (d.status || 'new') === st.key);
+    const cards = cols.map((d) => `
+      <div class="card" data-action="edit-deal" data-id="${esc(d.id)}">
+        <h3>${esc(d.title || 'Сделка')}</h3>
+        ${d.amount ? `<div class="price">${esc(d.amount)}</div>` : ''}
+        ${d.clientId ? `<div class="meta">${esc(clientName(d.clientId))}</div>` : ''}
+        ${d.objectId ? `<div class="meta">${esc(objectName(d.objectId))}</div>` : ''}
+      </div>`).join('');
+    return `<div class="kanban-col"><h4><span>${st.label}</span><span>${cols.length}</span></h4>${cards || '<div class="meta" style="padding:6px 4px">Пусто</div>'}</div>`;
+  }).join('') + `</div>`;
+}
+
+function renderMore() {
+  const installButton = deferredPrompt
+    ? `<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`
+    : `<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;
+
+  main.innerHTML = `
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Статистика</div>
+      <div class="meta">Объектов: ${db.objects.length}</div>
+      <div class="meta">Клиентов: ${db.clients.length}</div>
+      <div class="meta">Показов: ${db.showings.length}</div>
+      <div class="meta">Сделок: ${db.deals.length}</div>
+    </div>
+
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Данные</div>
+      <div class="meta">Всё хранится только в этом браузере. Делайте резервную копию через экспорт.</div>
+      <div class="more-actions">
+        ${installButton}
+        <button class="btn btn-secondary" data-action="more-export">💾 Экспорт данных в файл</button>
+        <button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button>
+        <button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button>
+      </div>
+    </div>
+
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">О приложении</div>
+      <div class="meta">CRM Риелтор • PWA • работает офлайн</div>
+    </div>
+  `;
+}
+
+/* ---------- Модальные формы ---------- */
+let formSubmitHandler = null;
+
+function openForm({ title: formTitle, fields, values, onSubmit, onDelete }) {
+  formSubmitHandler = onSubmit;
+  const html = `
+    <h2>${esc(formTitle)}</h2>
+    <form id="modal-form">
+      ${fields.map((f) => {
+        const val = values && values[f.name] != null ? values[f.name] : (f.defaultValue || '');
+        if (f.type === 'select') {
+          return `<div class="field">
+            <label>${esc(f.label)}</label>
+            <select name="${esc(f.name)}" ${f.required ? 'required' : ''}>
+              ${(f.options || []).map((o) => `<option value="${esc(o.value)}" ${String(o.value) === String(val) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+            </select>
+          </div>`;
+        }
+        if (f.type === 'textarea') {
+          return `<div class="field">
+            <label>${esc(f.label)}</label>
+            <textarea name="${esc(f.name)}" ${f.required ? 'required' : ''} placeholder="${esc(f.placeholder || '')}">${esc(val)}</textarea>
+          </div>`;
+        }
+        return `<div class="field">
+          <label>${esc(f.label)}</label>
+          <input name="${esc(f.name)}" type="${esc(f.type || 'text')}" value="${esc(val)}" ${f.required ? 'required' : ''} placeholder="${esc(f.placeholder || '')}">
+        </div>`;
+      }).join('')}
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+      ${onDelete ? `<div class="modal-actions"><button type="button" class="btn btn-danger" id="modal-delete">Удалить</button></div>` : ''}
+    </form>
+  `;
+  modalBox.innerHTML = html;
+  modal.classList.add('open');
+
+  $('modal-cancel').onclick = closeModal;
+  const formEl = $('modal-form');
+  formEl.onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(formEl);
+    const data = {};
+    fields.forEach((f) => { data[f.name] = (fd.get(f.name) || '').toString().trim(); });
+    if (onSubmit) onSubmit(data);
+    closeModal();
+    saveDB();
+    render();
+  };
+  if (onDelete && $('modal-delete')) {
+    $('modal-delete').onclick = () => {
+      if (confirm('Удалить запись?')) {
+        onDelete();
+        closeModal();
+        saveDB();
+        render();
+      }
+    };
+  }
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modalBox.innerHTML = '';
+  formSubmitHandler = null;
+}
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+
+/* ---------- Формы сущностей ---------- */
+function openObjectForm(obj) {
+  openForm({
+    title: obj ? 'Объект' : 'Новый объект',
+    fields: [
+      { name: 'address', label: 'Адрес', required: true, placeholder: 'Москва, ул. ...' },
+      { name: 'price', label: 'Цена', required: true, placeholder: '10 000 000 ₽' },
+      { name: 'district', label: 'Район', placeholder: 'Южное Тушино' },
+      { name: 'rooms', label: 'Комнат', type: 'number', placeholder: '2' },
+      { name: 'area', label: 'Площадь, м²', type: 'number', placeholder: '54' },
+      { name: 'note', label: 'Заметка', type: 'textarea' }
+    ],
+    values: obj || {},
+    onSubmit: (data) => {
+      if (obj) Object.assign(obj, data);
+      else db.objects.push({ id: uid(), ...data });
+      showToast(obj ? 'Объект обновлён' : 'Объект добавлен');
+    },
+    onDelete: obj ? () => {
+      db.objects = db.objects.filter((x) => x.id !== obj.id);
+      showToast('Объект удалён');
+    } : null
+  });
+}
+
+function openClientForm(client) {
+  openForm({
+    title: client ? 'Клиент' : 'Новый клиент',
+    fields: [
+      { name: 'name', label: 'Имя', required: true, placeholder: 'Иван Иванов' },
+      { name: 'phone', label: 'Телефон', required: true, type: 'tel', placeholder: '+7 900 000-00-00' },
+      { name: 'budget', label: 'Бюджет', placeholder: 'до 12 млн' },
+      { name: 'note', label: 'Заметка', type: 'textarea' }
+    ],
+    values: client || {},
+    onSubmit: (data) => {
+      if (client) Object.assign(client, data);
+      else db.clients.push({ id: uid(), ...data });
+      showToast(client ? 'Клиент обновлён' : 'Клиент добавлен');
+    },
+    onDelete: client ? () => {
+      db.clients = db.clients.filter((x) => x.id !== client.id);
+      showToast('Клиент удалён');
+    } : null
+  });
+}
+
+function openShowingForm(showing) {
+  const objectOptions = [{ value: '', label: '— не выбран —' }].concat(
+    db.objects.map((o) => ({ value: o.id, label: o.address }))
+  );
+  const clientOptions = [{ value: '', label: '— не выбран —' }].concat(
+    db.clients.map((c) => ({ value: c.id, label: c.name + (c.phone ? ' · ' + c.phone : '') }))
+  );
+  const today = new Date().toISOString().slice(0, 10);
+
+  openForm({
+    title: showing ? 'Показ' : 'Новый показ',
+    fields: [
+      { name: 'date', label: 'Дата', type: 'date', required: true, defaultValue: today },
+      { name: 'time', label: 'Время', type: 'time', required: true, defaultValue: '12:00' },
+      { name: 'objectId', label: 'Объект', type: 'select', options: objectOptions },
+      { name: 'clientId', label: 'Клиент', type: 'select', options: clientOptions },
+      { name: 'note', label: 'Заметка', type: 'textarea' }
+    ],
+    values: showing || {},
+    onSubmit: (data) => {
+      if (showing) Object.assign(showing, data);
+      else db.showings.push({ id: uid(), ...data });
+      showToast(showing ? 'Показ обновлён' : 'Показ добавлен');
+    },
+    onDelete: showing ? () => {
+      db.showings = db.showings.filter((x) => x.id !== showing.id);
+      showToast('Показ удалён');
+    } : null
+  });
+}
+
+function openDealForm(deal) {
+  const objectOptions = [{ value: '', label: '— не выбран —' }].concat(
+    db.objects.map((o) => ({ value: o.id, label: o.address }))
+  );
+  const clientOptions = [{ value: '', label: '— не выбран —' }].concat(
+    db.clients.map((c) => ({ value: c.id, label: c.name }))
+  );
+  const statusOptions = DEAL_STATUSES.map((s) => ({ value: s.key, label: s.label }));
+
+  openForm({
+    title: deal ? 'Сделка' : 'Новая сделка',
+    fields: [
+      { name: 'title', label: 'Название', required: true, placeholder: 'Квартира на Тушинской' },
+      { name: 'amount', label: 'Сумма', placeholder: '12 000 000 ₽' },
+      { name: 'clientId', label: 'Клиент', type: 'select', options: clientOptions },
+      { name: 'objectId', label: 'Объект', type: 'select', options: objectOptions },
+      { name: 'status', label: 'Этап', type: 'select', options: statusOptions, defaultValue: 'new' }
+    ],
+    values: deal || {},
+    onSubmit: (data) => {
+      if (deal) Object.assign(deal, data);
+      else db.deals.push({ id: uid(), ...data });
+      showToast(deal ? 'Сделка обновлена' : 'Сделка добавлена');
+    },
+    onDelete: deal ? () => {
+      db.deals = db.deals.filter((x) => x.id !== deal.id);
+      showToast('Сделка удалена');
+    } : null
+  });
+}
+
+/* ---------- Делегированные клики ---------- */
+main.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+
+  if (action === 'edit-object') openObjectForm(findById(db.objects, id));
+  else if (action === 'edit-client') openClientForm(findById(db.clients, id));
+  else if (action === 'edit-showing') openShowingForm(findById(db.showings, id));
+  else if (action === 'edit-deal') openDealForm(findById(db.deals, id));
+  else if (action === 'more-export') exportData();
+  else if (action === 'more-import') $('import-file').click();
+  else if (action === 'more-clear') {
+    if (confirm('Удалить все объекты, клиентов, показы и сделки?')) {
+      db = { objects: [], clients: [], showings: [], deals: [] };
+      saveDB();
+      render();
+      showToast('Все данные очищены');
+    }
+  } else if (action === 'more-install') {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => { deferredPrompt = null; render(); });
+    } else {
+      alert('Откройте эту страницу в Chrome на Android, нажмите меню ⋮ и выберите «Установить приложение» или «Добавить на главный экран».');
+    }
+  }
+});
+
+$('fab').addEventListener('click', () => {
+  if (activeTab === 'objects') openObjectForm(null);
+  else if (activeTab === 'clients') openClientForm(null);
+  else if (activeTab === 'calendar') openShowingForm(null);
+  else if (activeTab === 'deals') openDealForm(null);
+});
+
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.dataset.tab;
+    searchQuery = '';
+    render();
+  });
+});
+
+/* ---------- Экспорт/импорт ---------- */
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'realtor-crm-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Файл резервной копии сохранён');
+}
+
+$('import-file').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || typeof parsed !== 'object') throw new Error('bad');
+      db.objects = Array.isArray(parsed.objects) ? parsed.objects : [];
+      db.clients = Array.isArray(parsed.clients) ? parsed.clients : [];
+      db.showings = Array.isArray(parsed.showings) ? parsed.showings : [];
+      db.deals = Array.isArray(parsed.deals) ? parsed.deals : [];
+      normalizeArray();
+      saveDB();
+      render();
+      showToast('Данные успешно импортированы');
+    } catch (err) {
+      showToast('Ошибка: файл повреждён или не подходит');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ---------- PWA ---------- */
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (activeTab === 'more') renderMore();
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+loadDB();
+render();
+</script>
+</body>
+</html>

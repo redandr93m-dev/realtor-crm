@@ -13,6 +13,17 @@
   --bg:#F7F5F0; --card:#FFFFFF; --text:#1F2A24; --muted:#7C857F;
   --green:#2E7D5B; --mint:#BDEBD3; --peach:#FAD7B8; --border:#E6E2DA;
   --danger:#D9534F; --shadow:0 6px 18px rgba(0,0,0,.08);
+  --nav-bg:#EEF1EE; --input-bg:#FAFAF7; --col-bg:#EFEDE6;
+  --btn-secondary-bg:#E8ECE8; --badge-bg:#E8F4EE; --badge-text:#2E7D5B;
+  --chip-bg:#EFEDE6;
+}
+[data-theme="dark"]{
+  --bg:#15171A; --card:#1F2328; --text:#E8EAED; --muted:#9AA0A6;
+  --green:#5BC28F; --mint:#2E5B47; --peach:#7A5A3A; --border:#2E3339;
+  --danger:#E06C68; --shadow:0 6px 18px rgba(0,0,0,.4);
+  --nav-bg:#1B1F23; --input-bg:#23272C; --col-bg:#181B1F;
+  --btn-secondary-bg:#2A2F35; --badge-bg:#234434; --badge-text:#8EE0B6;
+  --chip-bg:#23272C;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -22,42 +33,58 @@ header{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 16px 8
 header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 header .hint{font-size:12px;color:var(--muted);text-align:right}
 main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#EEF1EE;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.nav-btn{border:0;background:transparent;color:#6F7772;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;font-weight:600;border-radius:14px;font-family:inherit}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav-bg);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav-btn{position:relative;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;font-weight:600;border-radius:14px;font-family:inherit}
 .nav-ico{display:flex;align-items:center;justify-content:center;min-width:48px;height:28px;border-radius:999px;font-size:20px;font-weight:800}
 .nav-ico svg{width:22px;height:22px;display:block;fill:currentColor}
 .nav-btn.active{color:var(--text)}
 .nav-btn.active .nav-ico{background:var(--peach)}
+.nav-badge{position:absolute;top:0;right:14px;min-width:16px;height:16px;border-radius:999px;background:var(--green);color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
 .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;width:56px;height:56px;border-radius:18px;border:0;background:var(--mint);color:#124531;font-size:30px;line-height:1;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-family:inherit}
+[data-theme="dark"] .fab{color:#0E2E21}
 .fab.hidden{display:none}
 .search-box{margin:4px 0 12px}
-.search-box input{width:100%;border:1px solid #C9CFC9;border-radius:12px;padding:12px 14px;font-size:15px;background:#FAFAF7;color:var(--text);outline:none}
+.search-box input{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;background:var(--input-bg);color:var(--text);outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px}
+.chip{border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;background:var(--chip-bg);color:var(--text);white-space:nowrap;font-family:inherit}
+.chip.active{background:var(--green);color:#fff}
 .empty{text-align:center;color:var(--muted);padding:50px 20px;font-size:16px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.04);border:1px solid #EFECE4;cursor:pointer}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.04);border:1px solid var(--border);cursor:pointer}
 .card h3{margin:0 0 4px;font-size:16px;font-weight:750}
 .card .price{color:var(--green);font-weight:800;margin-top:4px}
 .card .meta{color:var(--muted);font-size:13px;margin-top:4px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .section-title{font-weight:800;font-size:15px;margin:16px 0 8px}
 .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch}
-.kanban-col{min-width:230px;max-width:230px;background:#EFEDE6;border-radius:16px;padding:10px;flex:0 0 auto}
+.kanban-col{min-width:230px;max-width:230px;background:var(--col-bg);border-radius:16px;padding:10px;flex:0 0 auto}
 .kanban-col h4{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}
 .kanban-col .card{margin-bottom:8px;padding:11px;border-radius:13px}
-.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#E8F4EE;color:var(--green)}
-.more-card{background:#fff;border-radius:16px;padding:14px;border:1px solid #EFECE4;margin-bottom:10px}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--badge-bg);color:var(--badge-text)}
+.badge.sold{background:#F3E0C8;color:#8A5A1F}
+[data-theme="dark"] .badge.sold{background:#4A3A22;color:#E0B37A}
+.badge.archive{background:#E3E3E3;color:#666}
+[data-theme="dark"] .badge.archive{background:#333;color:#aaa}
+.more-card{background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--border);margin-bottom:10px}
 .more-actions{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .btn{border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
 .btn-primary{background:var(--green);color:#fff}
-.btn-secondary{background:#E8ECE8;color:var(--text)}
+.btn-secondary{background:var(--btn-secondary-bg);color:var(--text)}
 .btn-danger{background:#F6D5D3;color:#7A1F1C}
-.btn-link{background:transparent;color:var(--green);padding:6px 0;text-align:left}
+[data-theme="dark"] .btn-danger{background:#4A2321;color:#F0A6A2}
+.link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.link-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;background:var(--input-bg)}
+.link-btn:active{transform:scale(.97)}
+.deal-move{display:flex;gap:6px;margin-top:10px}
+.deal-move button{flex:1;border:1px solid var(--border);background:var(--input-bg);color:var(--text);border-radius:10px;padding:7px 0;font-weight:800;font-size:15px;font-family:inherit}
+.showing-done{opacity:.55}
+.showing-done h3{text-decoration:line-through}
 .modal-overlay{position:fixed;inset:0;background:rgba(20,25,22,.45);z-index:60;display:none;align-items:flex-end}
 .modal-overlay.open{display:flex}
-.modal{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.15)}
+.modal{background:var(--card);color:var(--text);width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.15)}
 .modal h2{margin:0 0 12px;font-size:19px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:15px;background:#FAFAF8;color:var(--text);outline:none;font-family:inherit}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:15px;background:var(--input-bg);color:var(--text);outline:none;font-family:inherit}
 .field textarea{min-height:72px;resize:vertical}
 .modal-actions{display:flex;gap:10px;margin-top:14px}
 .modal-actions .btn{flex:1}
@@ -80,18 +107,22 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
     <button class="nav-btn active" data-tab="objects">
       <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 3 3 11h3v9h5v-6h2v6h5v-9h3L12 3z"/></svg></span>
       <span>Объекты</span>
+      <span class="nav-badge" id="badge-objects"></span>
     </button>
     <button class="nav-btn" data-tab="clients">
       <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4zm9-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-1 0-2 .2-2.8.6.8 1 1.3 2.1 1.3 3.4v2h5v-2c0-2-1.6-4-3.5-4z"/></svg></span>
       <span>Клиенты</span>
+      <span class="nav-badge" id="badge-clients"></span>
     </button>
     <button class="nav-btn" data-tab="calendar">
       <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8H5v10h14V10z"/></svg></span>
       <span>Календарь</span>
+      <span class="nav-badge" id="badge-calendar"></span>
     </button>
     <button class="nav-btn" data-tab="deals">
       <span class="nav-ico">$</span>
       <span>Сделки</span>
+      <span class="nav-badge" id="badge-deals"></span>
     </button>
     <button class="nav-btn" data-tab="more">
       <span class="nav-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
@@ -109,6 +140,8 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 
 <script>
 const STORAGE_KEY = 'realtor_crm_v1';
+const THEME_KEY = 'realtor_crm_theme';
+
 const DEAL_STATUSES = [
   { key: 'new', label: 'Новый' },
   { key: 'show', label: 'Показ' },
@@ -116,9 +149,25 @@ const DEAL_STATUSES = [
   { key: 'closed', label: 'Закрыт' }
 ];
 
+const OBJECT_STATUSES = [
+  { key: 'active', label: 'В продаже' },
+  { key: 'sold', label: 'Продан' },
+  { key: 'archive', label: 'В архиве' }
+];
+
+const OBJECT_TYPES = [
+  { value: 'flat', label: 'Квартира' },
+  { value: 'house', label: 'Дом' },
+  { value: 'land', label: 'Участок' },
+  { value: 'commercial', label: 'Коммерция' },
+  { value: 'other', label: 'Другое' }
+];
+
 let db = { objects: [], clients: [], showings: [], deals: [] };
 let activeTab = 'objects';
 let searchQuery = '';
+let objectFilter = 'all';
+let calendarFilter = 'all';
 let deferredPrompt = null;
 
 const $ = (id) => document.getElementById(id);
@@ -129,207 +178,300 @@ const modal = $('modal');
 const modalBox = $('modal-box');
 const toastEl = $('toast');
 
-function uid() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/* ---------- Утилиты ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
-function esc(v) {
-  return String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-}
-function showToast(text) {
+function showToast(text){
   toastEl.textContent = text;
   toastEl.classList.add('show');
   clearTimeout(showToast.t);
-  showToast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  showToast.t = setTimeout(()=>toastEl.classList.remove('show'), 2200);
 }
-function loadDB() {
-  try {
+function todayISO(){
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+function addDaysISO(iso, days){
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0,10);
+}
+function formatDateRu(iso){
+  if(!iso) return '';
+  const p = String(iso).split('-');
+  if(p.length!==3) return iso;
+  return p[2]+'.'+p[1]+'.'+p[0];
+}
+function digitsOnly(s){ return String(s||'').replace(/\D/g,''); }
+function telHref(phone){
+  const d = digitsOnly(phone);
+  if(!d) return '';
+  return 'tel:' + (phone.trim().startsWith('+') ? '+' : '') + d;
+}
+function waHref(phone){
+  let d = digitsOnly(phone);
+  if(!d) return '';
+  if(d.length===11 && d.startsWith('8')) d = '7' + d.slice(1);
+  if(d.length===10) d = '7' + d;
+  return 'https://wa.me/' + d;
+}
+function vkHref(vk){
+  const v = String(vk||'').trim();
+  if(!v) return '';
+  if(/^https?:\/\//i.test(v)) return v;
+  return 'https://vk.com/' + v.replace(/^@/,'');
+}
+function statusOfObject(o){
+  return OBJECT_STATUSES.find(s => s.key === (o.status || 'active')) || OBJECT_STATUSES[0];
+}
+function typeOfObject(o){
+  return OBJECT_TYPES.find(t => t.value === (o.type || 'flat')) || OBJECT_TYPES[0];
+}
+
+/* ---------- Данные ---------- */
+function loadDB(){
+  try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
+    if(raw){
       const p = JSON.parse(raw);
-      if (p && typeof p === 'object') {
-        db.objects = Array.isArray(p.objects) ? p.objects : [];
-        db.clients = Array.isArray(p.clients) ? p.clients : [];
-        db.showings = Array.isArray(p.showings) ? p.showings : [];
-        db.deals = Array.isArray(p.deals) ? p.deals : [];
+      if(p && typeof p === 'object'){
+        db.objects = Array.isArray(p.objects)?p.objects:[];
+        db.clients = Array.isArray(p.clients)?p.clients:[];
+        db.showings = Array.isArray(p.showings)?p.showings:[];
+        db.deals = Array.isArray(p.deals)?p.deals:[];
       }
     }
-  } catch (e) {}
+  }catch(e){}
 }
-function saveDB() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-}
-function findById(arr, id) {
-  return arr.find((x) => String(x.id) === String(id));
-}
-function objectName(id) {
-  const o = findById(db.objects, id);
-  return o ? o.address : '';
-}
-function clientName(id) {
-  const c = findById(db.clients, id);
-  return c ? c.name : '';
-}
-function formatDateRu(iso) {
-  if (!iso) return '';
-  const parts = String(iso).split('-');
-  if (parts.length !== 3) return iso;
-  return parts[2] + '.' + parts[1] + '.' + parts[0];
-}
-function normalizeArray() {
-  db.objects.forEach((o) => { if (!o.id) o.id = uid(); });
-  db.clients.forEach((c) => { if (!c.id) c.id = uid(); });
-  db.showings.forEach((s) => { if (!s.id) s.id = uid(); });
-  db.deals.forEach((d) => { if (!d.id) d.id = uid(); });
+function saveDB(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+function findById(arr, id){ return arr.find(x => String(x.id) === String(id)); }
+function objectName(id){ const o = findById(db.objects,id); return o?o.address:''; }
+function clientName(id){ const c = findById(db.clients,id); return c?c.name:''; }
+function normalizeArray(){
+  db.objects.forEach(o=>{ if(!o.id) o.id=uid(); });
+  db.clients.forEach(c=>{ if(!c.id) c.id=uid(); });
+  db.showings.forEach(s=>{ if(!s.id) s.id=uid(); });
+  db.deals.forEach(d=>{ if(!d.id) d.id=uid(); });
 }
 
-/* ---------- Рендер вкладок ---------- */
-function render() {
-  normalizeArray();
-  const titles = {
-    objects: 'Объекты',
-    clients: 'Клиенты',
-    calendar: 'Календарь',
-    deals: 'Сделки',
-    more: 'Ещё'
+/* ---------- Тема ---------- */
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem(THEME_KEY, theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', theme==='dark' ? '#15171A' : '#2E7D5B');
+}
+function currentTheme(){ return localStorage.getItem(THEME_KEY) || 'light'; }
+
+/* ---------- Рендер ---------- */
+function updateBadges(){
+  const activeObjects = db.objects.filter(o => (o.status||'active')==='active').length;
+  const today = todayISO();
+  const todayShowings = db.showings.filter(s => s.date === today && !s.done).length;
+  const activeDeals = db.deals.filter(d => (d.status||'new') !== 'closed').length;
+
+  const setBadge = (id, n) => {
+    const el = $(id);
+    if(!el) return;
+    if(n > 0){ el.textContent = n > 99 ? '99+' : n; el.style.display='flex'; }
+    else { el.style.display='none'; }
   };
+  setBadge('badge-objects', activeObjects);
+  setBadge('badge-clients', db.clients.length);
+  setBadge('badge-calendar', todayShowings);
+  setBadge('badge-deals', activeDeals);
+}
+
+function render(){
+  normalizeArray();
+  const titles = { objects:'Объекты', clients:'Клиенты', calendar:'Календарь', deals:'Сделки', more:'Ещё' };
   title.textContent = titles[activeTab] || 'CRM Риелтор';
-  document.querySelectorAll('.nav-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.tab === activeTab);
-  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
   fab.classList.toggle('hidden', activeTab === 'more');
 
-  if (activeTab === 'objects') renderObjects();
-  else if (activeTab === 'clients') renderClients();
-  else if (activeTab === 'calendar') renderCalendar();
-  else if (activeTab === 'deals') renderDeals();
+  if(activeTab === 'objects') renderObjects();
+  else if(activeTab === 'clients') renderClients();
+  else if(activeTab === 'calendar') renderCalendar();
+  else if(activeTab === 'deals') renderDeals();
   else renderMore();
+
+  updateBadges();
 }
 
-function searchHtml(placeholder) {
+function searchHtml(placeholder){
   return `<div class="search-box"><input id="search-input" type="search" placeholder="${placeholder}" value="${esc(searchQuery)}"></div>`;
 }
-
-function bindSearch(cb) {
+function bindSearch(cb){
   const input = $('search-input');
-  if (!input) return;
-  input.addEventListener('input', () => {
-    searchQuery = input.value;
-    cb();
-  });
+  if(!input) return;
+  input.addEventListener('input', () => { searchQuery = input.value; cb(); });
 }
 
-function renderObjects() {
-  main.innerHTML = searchHtml('Поиск по адресу') + `<div id="list"></div>`;
+/* ---------- Объекты ---------- */
+function renderObjects(){
+  const chips = `<div class="chips">
+    <button class="chip ${objectFilter==='all'?'active':''}" data-action="obj-filter" data-filter="all">Все</button>
+    ${OBJECT_STATUSES.map(s => `<button class="chip ${objectFilter===s.key?'active':''}" data-action="obj-filter" data-filter="${s.key}">${s.label}</button>`).join('')}
+  </div>`;
+  main.innerHTML = searchHtml('Поиск по адресу') + chips + `<div id="list"></div>`;
   const listEl = $('list');
 
-  function draw() {
+  function draw(){
     const q = searchQuery.trim().toLowerCase();
     const items = db.objects
-      .filter((o) => !q || (o.address || '').toLowerCase().includes(q) || (o.district || '').toLowerCase().includes(q))
+      .filter(o => objectFilter==='all' || (o.status||'active')===objectFilter)
+      .filter(o => !q || (o.address||'').toLowerCase().includes(q) || (o.district||'').toLowerCase().includes(q))
       .slice().reverse();
 
-    if (!items.length) {
+    if(!items.length){
       listEl.innerHTML = `<div class="empty">Пока нет ни одного объекта</div>`;
       return;
     }
-    listEl.innerHTML = items.map((o) => `
-      <div class="card" data-action="edit-object" data-id="${esc(o.id)}">
-        <h3>${esc(o.address)}</h3>
+    listEl.innerHTML = items.map(o => {
+      const st = statusOfObject(o);
+      const tp = typeOfObject(o);
+      const badgeClass = st.key==='sold'?'sold':(st.key==='archive'?'archive':'');
+      const metaParts = [];
+      if(o.type) metaParts.push(tp.label);
+      if(o.district) metaParts.push(o.district);
+      if(o.rooms) metaParts.push(o.rooms + ' комн.');
+      if(o.area) metaParts.push(o.area + ' м²');
+      if(o.floor || o.floors) metaParts.push((o.floor||'?') + '/' + (o.floors||'?') + ' эт.');
+      return `<div class="card" data-action="edit-object" data-id="${esc(o.id)}">
+        <div class="row"><h3>${esc(o.address)}</h3><span class="badge ${badgeClass}">${esc(st.label)}</span></div>
         <div class="price">${esc(o.price)}</div>
-        <div class="meta">
-          ${o.district ? esc(o.district) : ''}${o.district && o.rooms ? ' · ' : ''}${o.rooms ? esc(o.rooms) + ' комн.' : ''}${o.area ? ' · ' + esc(o.area) + ' м²' : ''}
-        </div>
-        ${o.note ? `<div class="meta">${esc(o.note)}</div>` : ''}
-      </div>`).join('');
+        ${metaParts.length?`<div class="meta">${esc(metaParts.join(' · '))}</div>`:''}
+        ${o.commission?`<div class="meta">Комиссия: ${esc(o.commission)}</div>`:''}
+        ${o.note?`<div class="meta">${esc(o.note)}</div>`:''}
+      </div>`;
+    }).join('');
   }
-
   bindSearch(draw);
   draw();
 }
 
-function renderClients() {
+/* ---------- Клиенты ---------- */
+function renderClients(){
   main.innerHTML = searchHtml('Поиск по имени или телефону') + `<div id="list"></div>`;
   const listEl = $('list');
 
-  function draw() {
+  function draw(){
     const q = searchQuery.trim().toLowerCase();
     const items = db.clients
-      .filter((c) => !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
+      .filter(c => !q || (c.name||'').toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q))
       .slice().reverse();
 
-    if (!items.length) {
+    if(!items.length){
       listEl.innerHTML = `<div class="empty">Пока нет ни одного клиента</div>`;
       return;
     }
-    listEl.innerHTML = items.map((c) => `
-      <div class="card" data-action="edit-client" data-id="${esc(c.id)}">
+    listEl.innerHTML = items.map(c => {
+      const tel = telHref(c.phone);
+      const wa = waHref(c.phone);
+      const vk = vkHref(c.vk);
+      const links = [];
+      if(tel) links.push(`<a class="link-btn" href="${esc(tel)}">📞 Позвонить</a>`);
+      if(wa) links.push(`<a class="link-btn" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
+      if(vk) links.push(`<a class="link-btn" href="${esc(vk)}" target="_blank" rel="noopener">🌐 ВК</a>`);
+      if(c.phone) links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}">⧉ Копировать</button>`);
+      return `<div class="card" data-action="edit-client" data-id="${esc(c.id)}">
         <h3>${esc(c.name)}</h3>
         <div class="price" style="color:var(--text)">${esc(c.phone)}</div>
-        ${c.budget ? `<div class="meta">Бюджет: ${esc(c.budget)}</div>` : ''}
-        ${c.note ? `<div class="meta">${esc(c.note)}</div>` : ''}
-      </div>`).join('');
+        ${c.budget?`<div class="meta">Бюджет: ${esc(c.budget)}</div>`:''}
+        ${c.note?`<div class="meta">${esc(c.note)}</div>`:''}
+        ${links.length?`<div class="link-row">${links.join('')}</div>`:''}
+      </div>`;
+    }).join('');
   }
-
   bindSearch(draw);
   draw();
 }
 
-function renderCalendar() {
-  const items = db.showings.slice().sort((a, b) => {
-    const ka = (a.date || '') + ' ' + (a.time || '');
-    const kb = (b.date || '') + ' ' + (b.time || '');
+/* ---------- Календарь ---------- */
+function renderCalendar(){
+  const filters = [
+    { key:'all', label:'Все' },
+    { key:'today', label:'Сегодня' },
+    { key:'week', label:'Неделя' }
+  ];
+  const chips = `<div class="chips">${filters.map(f => `<button class="chip ${calendarFilter===f.key?'active':''}" data-action="cal-filter" data-filter="${f.key}">${f.label}</button>`).join('')}</div>`;
+
+  const today = todayISO();
+  const weekEnd = addDaysISO(today, 7);
+
+  let items = db.showings.slice().sort((a,b) => {
+    const ka = (a.date||'') + ' ' + (a.time||'');
+    const kb = (b.date||'') + ' ' + (b.time||'');
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
 
-  if (!items.length) {
-    main.innerHTML = `<div class="empty">Здесь появится календарь показов</div>`;
+  if(calendarFilter === 'today') items = items.filter(s => s.date === today);
+  else if(calendarFilter === 'week') items = items.filter(s => s.date && s.date >= today && s.date <= weekEnd);
+
+  if(!items.length){
+    main.innerHTML = chips + `<div class="empty">Здесь появится календарь показов</div>`;
     return;
   }
 
   const groups = {};
-  items.forEach((s) => {
+  items.forEach(s => {
     const d = s.date || 'Без даты';
-    if (!groups[d]) groups[d] = [];
+    if(!groups[d]) groups[d] = [];
     groups[d].push(s);
   });
 
-  main.innerHTML = Object.keys(groups).sort().map((date) => {
-    const rows = groups[date].map((s) => `
-      <div class="card" data-action="edit-showing" data-id="${esc(s.id)}">
-        <div class="row">
-          <h3>${esc(s.time || '')}</h3>
-          ${s.date ? `<span class="badge">${esc(formatDateRu(s.date))}</span>` : ''}
+  main.innerHTML = chips + Object.keys(groups).sort().map(date => {
+    const rows = groups[date].map(s => {
+      const doneClass = s.done ? ' showing-done' : '';
+      return `<div class="card${doneClass}" data-action="edit-showing" data-id="${esc(s.id)}">
+        <div class="row"><h3>${esc(s.time||'')}</h3>${s.date?`<span class="badge">${esc(formatDateRu(s.date))}</span>`:''}</div>
+        ${s.objectId?`<div class="meta">Объект: ${esc(objectName(s.objectId))}</div>`:''}
+        ${s.clientId?`<div class="meta">Клиент: ${esc(clientName(s.clientId))}</div>`:''}
+        ${s.note?`<div class="meta">${esc(s.note)}</div>`:''}
+        <div class="link-row">
+          <button class="link-btn" data-action="toggle-showing-done" data-id="${esc(s.id)}">${s.done?'↩ Вернуть':'✓ Проведён'}</button>
         </div>
-        ${s.objectId ? `<div class="meta">Объект: ${esc(objectName(s.objectId))}</div>` : ''}
-        ${s.clientId ? `<div class="meta">Клиент: ${esc(clientName(s.clientId))}</div>` : ''}
-        ${s.note ? `<div class="meta">${esc(s.note)}</div>` : ''}
-      </div>`).join('');
-    return `<div class="section-title">${date === 'Без даты' ? 'Без даты' : esc(formatDateRu(date))}</div>${rows}`;
+      </div>`;
+    }).join('');
+    return `<div class="section-title">${date==='Без даты'?'Без даты':esc(formatDateRu(date))}</div>${rows}`;
   }).join('');
 }
 
-function renderDeals() {
-  if (!db.deals.length) {
+/* ---------- Сделки ---------- */
+function renderDeals(){
+  if(!db.deals.length){
     main.innerHTML = `<div class="empty">Здесь появится воронка сделок</div>`;
     return;
   }
-
-  main.innerHTML = `<div class="kanban">` + DEAL_STATUSES.map((st) => {
-    const cols = db.deals.filter((d) => (d.status || 'new') === st.key);
-    const cards = cols.map((d) => `
-      <div class="card" data-action="edit-deal" data-id="${esc(d.id)}">
-        <h3>${esc(d.title || 'Сделка')}</h3>
-        ${d.amount ? `<div class="price">${esc(d.amount)}</div>` : ''}
-        ${d.clientId ? `<div class="meta">${esc(clientName(d.clientId))}</div>` : ''}
-        ${d.objectId ? `<div class="meta">${esc(objectName(d.objectId))}</div>` : ''}
-      </div>`).join('');
+  main.innerHTML = `<div class="kanban">` + DEAL_STATUSES.map(st => {
+    const cols = db.deals.filter(d => (d.status||'new') === st.key);
+    const cards = cols.map(d => {
+      const idx = DEAL_STATUSES.findIndex(x => x.key === st.key);
+      const canPrev = idx > 0;
+      const canNext = idx < DEAL_STATUSES.length - 1;
+      return `<div class="card" data-action="edit-deal" data-id="${esc(d.id)}">
+        <h3>${esc(d.title||'Сделка')}</h3>
+        ${d.amount?`<div class="price">${esc(d.amount)}</div>`:''}
+        ${d.commission?`<div class="meta">Комиссия: ${esc(d.commission)}</div>`:''}
+        ${d.clientId?`<div class="meta">${esc(clientName(d.clientId))}</div>`:''}
+        ${d.objectId?`<div class="meta">${esc(objectName(d.objectId))}</div>`:''}
+        <div class="deal-move">
+          <button type="button" data-action="deal-prev" data-id="${esc(d.id)}" ${canPrev?'':'disabled'}>←</button>
+          <button type="button" data-action="deal-next" data-id="${esc(d.id)}" ${canNext?'':'disabled'}>→</button>
+        </div>
+      </div>`;
+    }).join('');
     return `<div class="kanban-col"><h4><span>${st.label}</span><span>${cols.length}</span></h4>${cards || '<div class="meta" style="padding:6px 4px">Пусто</div>'}</div>`;
   }).join('') + `</div>`;
 }
 
-function renderMore() {
+/* ---------- Ещё ---------- */
+function renderMore(){
+  const theme = currentTheme();
   const installButton = deferredPrompt
     ? `<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`
     : `<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;
@@ -337,10 +479,17 @@ function renderMore() {
   main.innerHTML = `
     <div class="more-card">
       <div class="section-title" style="margin-top:0">Статистика</div>
-      <div class="meta">Объектов: ${db.objects.length}</div>
+      <div class="meta">Объектов: ${db.objects.length} (в продаже: ${db.objects.filter(o=>(o.status||'active')==='active').length})</div>
       <div class="meta">Клиентов: ${db.clients.length}</div>
-      <div class="meta">Показов: ${db.showings.length}</div>
+      <div class="meta">Показов: ${db.showings.length} (сегодня: ${db.showings.filter(s=>s.date===todayISO()&&!s.done).length})</div>
       <div class="meta">Сделок: ${db.deals.length}</div>
+    </div>
+
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Внешний вид</div>
+      <div class="more-actions">
+        <button class="btn btn-secondary" data-action="toggle-theme">${theme==='dark'?'☀️ Светлая тема':'🌙 Тёмная тема'}</button>
+      </div>
     </div>
 
     <div class="more-card">
@@ -350,6 +499,7 @@ function renderMore() {
         ${installButton}
         <button class="btn btn-secondary" data-action="more-export">💾 Экспорт данных в файл</button>
         <button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button>
+        <button class="btn btn-secondary" data-action="more-share">🔗 Поделиться приложением</button>
         <button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button>
       </div>
     </div>
@@ -362,39 +512,30 @@ function renderMore() {
 }
 
 /* ---------- Модальные формы ---------- */
-let formSubmitHandler = null;
-
-function openForm({ title: formTitle, fields, values, onSubmit, onDelete }) {
-  formSubmitHandler = onSubmit;
+function openForm({ title: formTitle, fields, values, onSubmit, onDelete }){
   const html = `
     <h2>${esc(formTitle)}</h2>
     <form id="modal-form">
-      ${fields.map((f) => {
-        const val = values && values[f.name] != null ? values[f.name] : (f.defaultValue || '');
-        if (f.type === 'select') {
-          return `<div class="field">
-            <label>${esc(f.label)}</label>
-            <select name="${esc(f.name)}" ${f.required ? 'required' : ''}>
-              ${(f.options || []).map((o) => `<option value="${esc(o.value)}" ${String(o.value) === String(val) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
-            </select>
-          </div>`;
+      ${fields.map(f => {
+        const val = values && values[f.name]!=null ? values[f.name] : (f.defaultValue||'');
+        if(f.type === 'select'){
+          return `<div class="field"><label>${esc(f.label)}</label>
+            <select name="${esc(f.name)}" ${f.required?'required':''}>
+              ${(f.options||[]).map(o => `<option value="${esc(o.value)}" ${String(o.value)===String(val)?'selected':''}>${esc(o.label)}</option>`).join('')}
+            </select></div>`;
         }
-        if (f.type === 'textarea') {
-          return `<div class="field">
-            <label>${esc(f.label)}</label>
-            <textarea name="${esc(f.name)}" ${f.required ? 'required' : ''} placeholder="${esc(f.placeholder || '')}">${esc(val)}</textarea>
-          </div>`;
+        if(f.type === 'textarea'){
+          return `<div class="field"><label>${esc(f.label)}</label>
+            <textarea name="${esc(f.name)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${esc(val)}</textarea></div>`;
         }
-        return `<div class="field">
-          <label>${esc(f.label)}</label>
-          <input name="${esc(f.name)}" type="${esc(f.type || 'text')}" value="${esc(val)}" ${f.required ? 'required' : ''} placeholder="${esc(f.placeholder || '')}">
-        </div>`;
+        return `<div class="field"><label>${esc(f.label)}</label>
+          <input name="${esc(f.name)}" type="${esc(f.type||'text')}" value="${esc(val)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}"></div>`;
       }).join('')}
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="modal-cancel">Отмена</button>
         <button type="submit" class="btn btn-primary">Сохранить</button>
       </div>
-      ${onDelete ? `<div class="modal-actions"><button type="button" class="btn btn-danger" id="modal-delete">Удалить</button></div>` : ''}
+      ${onDelete?`<div class="modal-actions"><button type="button" class="btn btn-danger" id="modal-delete">Удалить</button></div>`:''}
     </form>
   `;
   modalBox.innerHTML = html;
@@ -406,15 +547,15 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete }) {
     e.preventDefault();
     const fd = new FormData(formEl);
     const data = {};
-    fields.forEach((f) => { data[f.name] = (fd.get(f.name) || '').toString().trim(); });
-    if (onSubmit) onSubmit(data);
+    fields.forEach(f => { data[f.name] = (fd.get(f.name)||'').toString().trim(); });
+    if(onSubmit) onSubmit(data);
     closeModal();
     saveDB();
     render();
   };
-  if (onDelete && $('modal-delete')) {
+  if(onDelete && $('modal-delete')){
     $('modal-delete').onclick = () => {
-      if (confirm('Удалить запись?')) {
+      if(confirm('Удалить запись?')){
         onDelete();
         closeModal();
         saveDB();
@@ -423,150 +564,172 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete }) {
     };
   }
 }
-
-function closeModal() {
+function closeModal(){
   modal.classList.remove('open');
   modalBox.innerHTML = '';
-  formSubmitHandler = null;
 }
+modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
 
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) closeModal();
-});
-
-/* ---------- Формы сущностей ---------- */
-function openObjectForm(obj) {
+/* ---------- Формы ---------- */
+function openObjectForm(obj){
+  const statusOptions = OBJECT_STATUSES.map(s => ({ value:s.key, label:s.label }));
+  const typeOptions = OBJECT_TYPES.map(t => ({ value:t.value, label:t.label }));
   openForm({
-    title: obj ? 'Объект' : 'Новый объект',
+    title: obj?'Объект':'Новый объект',
     fields: [
-      { name: 'address', label: 'Адрес', required: true, placeholder: 'Москва, ул. ...' },
-      { name: 'price', label: 'Цена', required: true, placeholder: '10 000 000 ₽' },
-      { name: 'district', label: 'Район', placeholder: 'Южное Тушино' },
-      { name: 'rooms', label: 'Комнат', type: 'number', placeholder: '2' },
-      { name: 'area', label: 'Площадь, м²', type: 'number', placeholder: '54' },
-      { name: 'note', label: 'Заметка', type: 'textarea' }
+      { name:'address', label:'Адрес', required:true, placeholder:'Москва, ул. ...' },
+      { name:'price', label:'Цена', required:true, placeholder:'10 000 000 ₽' },
+      { name:'type', label:'Тип', type:'select', options:typeOptions, defaultValue:'flat' },
+      { name:'status', label:'Статус', type:'select', options:statusOptions, defaultValue:'active' },
+      { name:'district', label:'Район', placeholder:'Южное Тушино' },
+      { name:'rooms', label:'Комнат', type:'number', placeholder:'2' },
+      { name:'area', label:'Площадь, м²', type:'number', placeholder:'54' },
+      { name:'floor', label:'Этаж', type:'number', placeholder:'5' },
+      { name:'floors', label:'Этажность', type:'number', placeholder:'12' },
+      { name:'commission', label:'Комиссия', placeholder:'5% / 300 000 ₽' },
+      { name:'note', label:'Заметка', type:'textarea' }
     ],
-    values: obj || {},
+    values: obj||{},
     onSubmit: (data) => {
-      if (obj) Object.assign(obj, data);
-      else db.objects.push({ id: uid(), ...data });
-      showToast(obj ? 'Объект обновлён' : 'Объект добавлен');
+      if(obj) Object.assign(obj, data);
+      else db.objects.push({ id:uid(), ...data });
+      showToast(obj?'Объект обновлён':'Объект добавлен');
     },
-    onDelete: obj ? () => {
-      db.objects = db.objects.filter((x) => x.id !== obj.id);
-      showToast('Объект удалён');
-    } : null
+    onDelete: obj?()=>{ db.objects = db.objects.filter(x=>x.id!==obj.id); showToast('Объект удалён'); }:null
   });
 }
 
-function openClientForm(client) {
+function openClientForm(client){
   openForm({
-    title: client ? 'Клиент' : 'Новый клиент',
+    title: client?'Клиент':'Новый клиент',
     fields: [
-      { name: 'name', label: 'Имя', required: true, placeholder: 'Иван Иванов' },
-      { name: 'phone', label: 'Телефон', required: true, type: 'tel', placeholder: '+7 900 000-00-00' },
-      { name: 'budget', label: 'Бюджет', placeholder: 'до 12 млн' },
-      { name: 'note', label: 'Заметка', type: 'textarea' }
+      { name:'name', label:'Имя', required:true, placeholder:'Иван Иванов' },
+      { name:'phone', label:'Телефон', required:true, type:'tel', placeholder:'+7 900 000-00-00' },
+      { name:'budget', label:'Бюджет', placeholder:'до 12 млн' },
+      { name:'vk', label:'ВК (ссылка или ник)', placeholder:'vk.com/id... или nickname' },
+      { name:'note', label:'Заметка', type:'textarea' }
     ],
-    values: client || {},
+    values: client||{},
     onSubmit: (data) => {
-      if (client) Object.assign(client, data);
-      else db.clients.push({ id: uid(), ...data });
-      showToast(client ? 'Клиент обновлён' : 'Клиент добавлен');
+      if(client) Object.assign(client, data);
+      else db.clients.push({ id:uid(), ...data });
+      showToast(client?'Клиент обновлён':'Клиент добавлен');
     },
-    onDelete: client ? () => {
-      db.clients = db.clients.filter((x) => x.id !== client.id);
-      showToast('Клиент удалён');
-    } : null
+    onDelete: client?()=>{ db.clients = db.clients.filter(x=>x.id!==client.id); showToast('Клиент удалён'); }:null
   });
 }
 
-function openShowingForm(showing) {
-  const objectOptions = [{ value: '', label: '— не выбран —' }].concat(
-    db.objects.map((o) => ({ value: o.id, label: o.address }))
-  );
-  const clientOptions = [{ value: '', label: '— не выбран —' }].concat(
-    db.clients.map((c) => ({ value: c.id, label: c.name + (c.phone ? ' · ' + c.phone : '') }))
-  );
-  const today = new Date().toISOString().slice(0, 10);
-
+function openShowingForm(showing){
+  const objectOptions = [{ value:'', label:'— не выбран —' }].concat(db.objects.map(o => ({ value:o.id, label:o.address })));
+  const clientOptions = [{ value:'', label:'— не выбран —' }].concat(db.clients.map(c => ({ value:c.id, label:c.name + (c.phone?' · '+c.phone:'') })));
   openForm({
-    title: showing ? 'Показ' : 'Новый показ',
+    title: showing?'Показ':'Новый показ',
     fields: [
-      { name: 'date', label: 'Дата', type: 'date', required: true, defaultValue: today },
-      { name: 'time', label: 'Время', type: 'time', required: true, defaultValue: '12:00' },
-      { name: 'objectId', label: 'Объект', type: 'select', options: objectOptions },
-      { name: 'clientId', label: 'Клиент', type: 'select', options: clientOptions },
-      { name: 'note', label: 'Заметка', type: 'textarea' }
+      { name:'date', label:'Дата', type:'date', required:true, defaultValue:todayISO() },
+      { name:'time', label:'Время', type:'time', required:true, defaultValue:'12:00' },
+      { name:'objectId', label:'Объект', type:'select', options:objectOptions },
+      { name:'clientId', label:'Клиент', type:'select', options:clientOptions },
+      { name:'note', label:'Заметка', type:'textarea' }
     ],
-    values: showing || {},
+    values: showing||{},
     onSubmit: (data) => {
-      if (showing) Object.assign(showing, data);
-      else db.showings.push({ id: uid(), ...data });
-      showToast(showing ? 'Показ обновлён' : 'Показ добавлен');
+      if(showing) Object.assign(showing, data);
+      else db.showings.push({ id:uid(), ...data });
+      showToast(showing?'Показ обновлён':'Показ добавлен');
     },
-    onDelete: showing ? () => {
-      db.showings = db.showings.filter((x) => x.id !== showing.id);
-      showToast('Показ удалён');
-    } : null
+    onDelete: showing?()=>{ db.showings = db.showings.filter(x=>x.id!==showing.id); showToast('Показ удалён'); }:null
   });
 }
 
-function openDealForm(deal) {
-  const objectOptions = [{ value: '', label: '— не выбран —' }].concat(
-    db.objects.map((o) => ({ value: o.id, label: o.address }))
-  );
-  const clientOptions = [{ value: '', label: '— не выбран —' }].concat(
-    db.clients.map((c) => ({ value: c.id, label: c.name }))
-  );
-  const statusOptions = DEAL_STATUSES.map((s) => ({ value: s.key, label: s.label }));
-
+function openDealForm(deal){
+  const objectOptions = [{ value:'', label:'— не выбран —' }].concat(db.objects.map(o => ({ value:o.id, label:o.address })));
+  const clientOptions = [{ value:'', label:'— не выбран —' }].concat(db.clients.map(c => ({ value:c.id, label:c.name })));
+  const statusOptions = DEAL_STATUSES.map(s => ({ value:s.key, label:s.label }));
   openForm({
-    title: deal ? 'Сделка' : 'Новая сделка',
+    title: deal?'Сделка':'Новая сделка',
     fields: [
-      { name: 'title', label: 'Название', required: true, placeholder: 'Квартира на Тушинской' },
-      { name: 'amount', label: 'Сумма', placeholder: '12 000 000 ₽' },
-      { name: 'clientId', label: 'Клиент', type: 'select', options: clientOptions },
-      { name: 'objectId', label: 'Объект', type: 'select', options: objectOptions },
-      { name: 'status', label: 'Этап', type: 'select', options: statusOptions, defaultValue: 'new' }
+      { name:'title', label:'Название', required:true, placeholder:'Квартира на Тушинской' },
+      { name:'amount', label:'Сумма', placeholder:'12 000 000 ₽' },
+      { name:'commission', label:'Комиссия', placeholder:'600 000 ₽' },
+      { name:'clientId', label:'Клиент', type:'select', options:clientOptions },
+      { name:'objectId', label:'Объект', type:'select', options:objectOptions },
+      { name:'status', label:'Этап', type:'select', options:statusOptions, defaultValue:'new' }
     ],
-    values: deal || {},
+    values: deal||{},
     onSubmit: (data) => {
-      if (deal) Object.assign(deal, data);
-      else db.deals.push({ id: uid(), ...data });
-      showToast(deal ? 'Сделка обновлена' : 'Сделка добавлена');
+      if(deal) Object.assign(deal, data);
+      else db.deals.push({ id:uid(), ...data });
+      showToast(deal?'Сделка обновлена':'Сделка добавлена');
     },
-    onDelete: deal ? () => {
-      db.deals = db.deals.filter((x) => x.id !== deal.id);
-      showToast('Сделка удалена');
-    } : null
+    onDelete: deal?()=>{ db.deals = db.deals.filter(x=>x.id!==deal.id); showToast('Сделка удалена'); }:null
   });
 }
 
 /* ---------- Делегированные клики ---------- */
 main.addEventListener('click', (e) => {
+  if(e.target.closest('a')) return;
   const el = e.target.closest('[data-action]');
-  if (!el) return;
+  if(!el) return;
   const action = el.dataset.action;
   const id = el.dataset.id;
 
-  if (action === 'edit-object') openObjectForm(findById(db.objects, id));
-  else if (action === 'edit-client') openClientForm(findById(db.clients, id));
-  else if (action === 'edit-showing') openShowingForm(findById(db.showings, id));
-  else if (action === 'edit-deal') openDealForm(findById(db.deals, id));
-  else if (action === 'more-export') exportData();
-  else if (action === 'more-import') $('import-file').click();
-  else if (action === 'more-clear') {
-    if (confirm('Удалить все объекты, клиентов, показы и сделки?')) {
-      db = { objects: [], clients: [], showings: [], deals: [] };
+  if(action === 'edit-object') openObjectForm(findById(db.objects, id));
+  else if(action === 'edit-client') openClientForm(findById(db.clients, id));
+  else if(action === 'edit-showing') openShowingForm(findById(db.showings, id));
+  else if(action === 'edit-deal') openDealForm(findById(db.deals, id));
+  else if(action === 'obj-filter'){ objectFilter = el.dataset.filter || 'all'; render(); }
+  else if(action === 'cal-filter'){ calendarFilter = el.dataset.filter || 'all'; render(); }
+  else if(action === 'copy-phone'){
+    const phone = el.dataset.phone || '';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(phone).then(()=>showToast('Телефон скопирован')).catch(()=>showToast('Не удалось скопировать'));
+    } else {
+      const ta = document.createElement('textarea'); ta.value = phone; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); showToast('Телефон скопирован'); }catch(err){ showToast('Не удалось скопировать'); }
+      ta.remove();
+    }
+  }
+  else if(action === 'toggle-showing-done'){
+    const s = findById(db.showings, id);
+    if(s){ s.done = !s.done; saveDB(); render(); showToast(s.done?'Показ проведён':'Показ возвращён'); }
+  }
+  else if(action === 'deal-prev' || action === 'deal-next'){
+    const d = findById(db.deals, id);
+    if(!d) return;
+    const idx = DEAL_STATUSES.findIndex(x => x.key === (d.status||'new'));
+    const nextIdx = action === 'deal-next' ? Math.min(idx+1, DEAL_STATUSES.length-1) : Math.max(idx-1, 0);
+    if(nextIdx !== idx){
+      d.status = DEAL_STATUSES[nextIdx].key;
       saveDB();
       render();
-      showToast('Все данные очищены');
+      showToast('Этап: ' + DEAL_STATUSES[nextIdx].label);
     }
-  } else if (action === 'more-install') {
-    if (deferredPrompt) {
+  }
+  else if(action === 'toggle-theme'){
+    applyTheme(currentTheme()==='dark'?'light':'dark');
+    renderMore();
+    updateBadges();
+  }
+  else if(action === 'more-export') exportData();
+  else if(action === 'more-import') $('import-file').click();
+  else if(action === 'more-share'){
+    const url = location.href;
+    if(navigator.share){
+      navigator.share({ title:'CRM Риелтор', url }).catch(()=>{});
+    } else if(navigator.clipboard){
+      navigator.clipboard.writeText(url).then(()=>showToast('Ссылка скопирована')).catch(()=>{});
+    }
+  }
+  else if(action === 'more-clear'){
+    if(confirm('Удалить все объекты, клиентов, показы и сделки?')){
+      db = { objects:[], clients:[], showings:[], deals:[] };
+      saveDB(); render(); showToast('Все данные очищены');
+    }
+  }
+  else if(action === 'more-install'){
+    if(deferredPrompt){
       deferredPrompt.prompt();
-      deferredPrompt.userChoice.finally(() => { deferredPrompt = null; render(); });
+      deferredPrompt.userChoice.finally(()=>{ deferredPrompt = null; render(); });
     } else {
       alert('Откройте эту страницу в Chrome на Android, нажмите меню ⋮ и выберите «Установить приложение» или «Добавить на главный экран».');
     }
@@ -574,51 +737,52 @@ main.addEventListener('click', (e) => {
 });
 
 $('fab').addEventListener('click', () => {
-  if (activeTab === 'objects') openObjectForm(null);
-  else if (activeTab === 'clients') openClientForm(null);
-  else if (activeTab === 'calendar') openShowingForm(null);
-  else if (activeTab === 'deals') openDealForm(null);
+  if(activeTab === 'objects') openObjectForm(null);
+  else if(activeTab === 'clients') openClientForm(null);
+  else if(activeTab === 'calendar') openShowingForm(null);
+  else if(activeTab === 'deals') openDealForm(null);
 });
 
-document.querySelectorAll('.nav-btn').forEach((btn) => {
+document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     activeTab = btn.dataset.tab;
     searchQuery = '';
+    objectFilter = 'all';
+    calendarFilter = 'all';
     render();
   });
 });
 
 /* ---------- Экспорт/импорт ---------- */
-function exportData() {
-  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'realtor-crm-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.download = 'realtor-crm-' + todayISO() + '.json';
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
   showToast('Файл резервной копии сохранён');
 }
-
 $('import-file').addEventListener('change', (e) => {
   const file = e.target.files && e.target.files[0];
-  if (!file) return;
+  if(!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    try {
+    try{
       const parsed = JSON.parse(reader.result);
-      if (!parsed || typeof parsed !== 'object') throw new Error('bad');
-      db.objects = Array.isArray(parsed.objects) ? parsed.objects : [];
-      db.clients = Array.isArray(parsed.clients) ? parsed.clients : [];
-      db.showings = Array.isArray(parsed.showings) ? parsed.showings : [];
-      db.deals = Array.isArray(parsed.deals) ? parsed.deals : [];
+      if(!parsed || typeof parsed !== 'object') throw new Error('bad');
+      db.objects = Array.isArray(parsed.objects)?parsed.objects:[];
+      db.clients = Array.isArray(parsed.clients)?parsed.clients:[];
+      db.showings = Array.isArray(parsed.showings)?parsed.showings:[];
+      db.deals = Array.isArray(parsed.deals)?parsed.deals:[];
       normalizeArray();
       saveDB();
       render();
       showToast('Данные успешно импортированы');
-    } catch (err) {
+    }catch(err){
       showToast('Ошибка: файл повреждён или не подходит');
     }
   };
@@ -630,15 +794,28 @@ $('import-file').addEventListener('change', (e) => {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  if (activeTab === 'more') renderMore();
+  if(activeTab === 'more') renderMore();
 });
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+if('serviceWorker' in navigator){
+  window.addEventListener('load', async () => {
+    try{
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', () => {
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            showToast('Доступно обновление — перезагрузите приложение');
+          }
+        });
+      });
+    }catch(e){}
   });
 }
 
+/* ---------- Старт ---------- */
+applyTheme(currentTheme());
 loadDB();
 render();
 </script>

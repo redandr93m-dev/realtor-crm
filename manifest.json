@@ -1,6 +1,6 @@
 {
   "name": "Помощник риелтора",
-  "short_name": "Помощник",
+  "short_name": "Помощник риелтора",
   "description": "Помощник риелтора: объекты, клиенты, показы и сделки",
   "start_url": "./",
   "scope": "./",
@@ -11,7 +11,7 @@
   "lang": "ru",
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "./icon2.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

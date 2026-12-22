@@ -14,7 +14,7 @@
 [data-theme="dark"]{--bg:#15171A;--card:#1F2328;--text:#E8EAED;--muted:#9AA0A6;--green:#5BC28F;--mint:#2E5B47;--peach:#7A5A3A;--border:#2E3339;--danger:#E06C68;--shadow:0 6px 18px rgba(0,0,0,.4);--input-bg:#23272C;--col-bg:#181B1F;--btn-secondary-bg:#2A2F35;--badge-bg:#234434;--badge-text:#8EE0B6;--chip-bg:#23272C}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
 #app{min-height:100%;display:flex;flex-direction:column}
 header{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -22,14 +22,17 @@ header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;white-sp
 .icon-btn{border:0;background:var(--input-bg);color:var(--text);border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
 .avatar-sm{width:100%;height:100%;object-fit:cover;display:block}
 main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
-.search-box{margin:4px 0 12px}
+.search-box{margin:4px 0 10px}
 .search-box input{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;background:var(--input-bg);color:var(--text);outline:none}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px}
 .chip{border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;background:var(--chip-bg);color:var(--text);white-space:nowrap;font-family:inherit}
 .chip.active{background:var(--green);color:#fff}
 .empty{text-align:center;color:var(--muted);padding:50px 20px;font-size:16px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.04);border:1px solid var(--border);border-left:4px solid var(--border);cursor:pointer}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.04);border:1px solid var(--border);border-left:4px solid var(--border);cursor:pointer;position:relative}
 .card.color-green{border-left-color:#2E7D5B}.card.color-yellow{border-left-color:#E5A423}.card.color-red{border-left-color:#D9534F}
+.card.selected{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.card .select-check{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;z-index:2}
+.card.selected .select-check{background:var(--green);border-color:var(--green)}
 .card h3{margin:0 0 4px;font-size:16px;font-weight:750}
 .card .price{color:var(--green);font-weight:800;margin-top:4px}
 .card .meta{color:var(--muted);font-size:13px;margin-top:4px}
@@ -46,7 +49,11 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
 [data-theme="dark"] .badge.archive{background:#333;color:#aaa}
 .badge.red{background:#F6D5D3;color:#7A1F1C}
 [data-theme="dark"] .badge.red{background:#4A2321;color:#F0A6A2}
+.badge.overdue{background:#F6D5D3;color:#7A1F1C}
+[data-theme="dark"] .badge.overdue{background:#4A2321;color:#F0A6A2}
 .source-chip{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--input-bg);border:1px solid var(--border);font-size:11px;color:var(--muted);margin-left:6px;font-weight:600}
+.tag-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--badge-bg);color:var(--badge-text);font-size:11px;font-weight:700;margin:4px 4px 0 0;cursor:pointer}
+.tags-row{margin-top:4px;display:flex;flex-wrap:wrap}
 .more-card{background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--border);margin-bottom:10px}
 .more-actions{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .btn{border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
@@ -112,7 +119,6 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
 .lightbox-controls button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;font-family:inherit}
 .lightbox-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;font-family:inherit}
 
-/* Плитки */
 .menu-section{margin-bottom:18px}
 .menu-section-title{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 4px}
 .tile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -136,6 +142,18 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
 .hello-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .hello-name{font-size:17px;font-weight:800;margin:0}
 .hello-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+.sort-row{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.sort-row select{flex:1;min-width:120px;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:14px;background:var(--input-bg);color:var(--text);font-family:inherit}
+.sort-row button{border:1px solid var(--border);border-radius:12px;padding:9px 14px;font-size:13px;font-weight:700;background:var(--input-bg);color:var(--text);font-family:inherit;cursor:pointer}
+.sort-row button.active{background:var(--green);color:#fff;border-color:transparent}
+
+.select-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 -6px 18px rgba(0,0,0,.1)}
+.select-bar .count{width:100%;text-align:center;font-size:12px;color:var(--muted);margin-bottom:4px}
+.select-bar .btn{flex:1;min-width:90px;padding:10px;font-size:13px}
+.undo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#1F2A24;color:#fff;padding:10px 14px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:85;display:flex;gap:12px;align-items:center;max-width:90vw}
+.undo-toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.undo-toast button{background:transparent;border:0;color:#8EE0B6;font-weight:800;font-family:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -162,6 +180,7 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
 
 <div id="modal" class="modal-overlay"><div class="modal" id="modal-box"></div></div>
 <div id="toast" class="toast"></div>
+<div id="undo-toast" class="undo-toast"><span id="undo-text">Удалено</span><button id="undo-btn">Отменить</button></div>
 <div id="lightbox" class="lightbox">
   <button class="lightbox-close" id="lb-close">✕</button>
   <img id="lb-img" alt="">
@@ -175,7 +194,7 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
 <input type="file" id="avatar-file" accept="image/*" style="display:none">
 
 <script>
-const STORAGE_KEY='realtor_crm_v1',THEME_KEY='realtor_crm_theme',PIN_KEY='realtor_crm_pin',LAST_BACKUP_KEY='realtor_crm_last_backup',HIDDEN_KEY='realtor_hidden_links_v1',PROFILE_KEY='realtor_profile_v1',TODO_KEY='realtor_todo_v1',METRO_CACHE_KEY='metro_stations_moscow_v1',GEO_CACHE_PREFIX='geo_';
+const STORAGE_KEY='realtor_crm_v1',THEME_KEY='realtor_crm_theme',PIN_KEY='realtor_crm_pin',LAST_BACKUP_KEY='realtor_crm_last_backup',HIDDEN_KEY='realtor_hidden_links_v1',PROFILE_KEY='realtor_profile_v1',TODO_KEY='realtor_todo_v1',METRO_CACHE_KEY='metro_stations_moscow_v1',GEO_CACHE_PREFIX='geo_',SORT_KEY='realtor_sort_v1';
 
 const DEAL_STATUSES=[{key:'new',label:'Новый'},{key:'show',label:'Показ'},{key:'contract',label:'Договор'},{key:'closed',label:'Закрыт'}];
 const OBJECT_STATUSES=[{key:'active',label:'В продаже'},{key:'sold',label:'Продан'},{key:'archive',label:'В архиве'}];
@@ -204,10 +223,17 @@ let activeTab='home';
 let searchQuery='';
 let objectFilter='all',clientFilter='all',calendarFilter='all';
 let deferredPrompt=null;
+let selectMode=false,selectScope=null,selectedIds=new Set();
+let sortPrefs={objects:'default',clients:'default'};
+let lastSwipeTime=0;
+
 const $=(id)=>document.getElementById(id);
 const main=$('main'),title=$('page-title'),modal=$('modal'),modalBox=$('modal-box'),toastEl=$('toast'),lightbox=$('lightbox'),lbImg=$('lb-img'),lbCounter=$('lb-counter');
+const undoT=document.getElementById('undo-toast'),undoText=$('undo-text'),undoBtn=$('undo-btn');
 let lbList=[],lbIndex=0,mediaDB=null,photoDraft=null,photoOriginal=null,photoAddedInDraft=[],activeRecognition=null,avatarDraftId=null;
+let lastDeleted=null,undoTimer=null;
 
+/* ---------- IndexedDB ---------- */
 function openMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('realtor_crm_media',1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function idbTx(mode){return mediaDB.transaction('photos',mode).objectStore('photos');}
 function idbPutPhoto(id,dataUrl){return new Promise((res,rej)=>{const r=idbTx('readwrite').put({id,dataUrl});r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
@@ -215,6 +241,7 @@ function idbDeletePhoto(id){return new Promise((res)=>{if(!mediaDB)return res();
 function idbGetAllPhotos(){return new Promise((res,rej)=>{const r=idbTx('readonly').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
 function idbClearPhotos(){return new Promise((res)=>{if(!mediaDB)return res();const r=idbTx('readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>res();});}
 
+/* ---------- Утилиты ---------- */
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function showToast(text){toastEl.textContent=text;toastEl.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toastEl.classList.remove('show'),2400);}
@@ -234,17 +261,26 @@ function getTodos(){try{return JSON.parse(localStorage.getItem(TODO_KEY)||'[]');
 function saveTodos(list){try{localStorage.setItem(TODO_KEY,JSON.stringify(list));}catch(e){}}
 function findDuplicateClient(phone,excludeId){const digits=digitsOnly(phone);if(!digits||digits.length<5)return null;return db.clients.find(c=>String(c.id)!==String(excludeId)&&digitsOnly(c.phone)===digits);}
 function findSimilarObjects(obj){const price=parsePrice(obj.price);return db.objects.filter(o=>{if(o.id===obj.id)return false;if((o.status||'active')!=='active')return false;const sameDist=obj.district&&o.district&&o.district.toLowerCase()===obj.district.toLowerCase();const p=parsePrice(o.price);const near=price>0&&p>0&&Math.abs(p-price)/price<=0.25;return sameDist||near;}).slice(0,5);}
+function parseTags(str){return String(str||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);}
+function tagsToString(arr){return (arr||[]).join(', ');}
 
+/* ---------- Сортировка ---------- */
+function loadSortPrefs(){try{const s=localStorage.getItem(SORT_KEY);if(s){const p=JSON.parse(s);sortPrefs.objects=p.objects||'default';sortPrefs.clients=p.clients||'default';}}catch(e){}}
+function saveSortPrefs(){try{localStorage.setItem(SORT_KEY,JSON.stringify(sortPrefs));}catch(e){}}
+
+/* ---------- Профиль ---------- */
 function getProfile(){try{const raw=localStorage.getItem(PROFILE_KEY);const p=raw?JSON.parse(raw):{};return Object.assign({sharePercent:45,city:'Москва',photoId:''},p||{});}catch(e){return{sharePercent:45,city:'Москва',photoId:''};}}
 function saveProfile(p){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch(e){}}
 function updateHeaderAvatar(){const el=$('header-avatar');if(!el)return;const p=getProfile();if(p.photoId&&photoCache[p.photoId]){el.innerHTML=`<img src="${photoCache[p.photoId]}" class="avatar-sm" alt="">`;}else{el.innerHTML='👤';}}
 function buildVCard(p){const l=['BEGIN:VCARD','VERSION:3.0'];if(p.name)l.push('FN:'+p.name);if(p.company)l.push('ORG:'+p.company);if(p.title)l.push('TITLE:'+p.title);if(p.phone)l.push('TEL;TYPE=CELL:'+p.phone.replace(/\s+/g,''));if(p.email)l.push('EMAIL:'+p.email);if(p.office)l.push('ADR:;;'+p.office+';;;;');if(p.vk)l.push('URL:'+(p.vk.startsWith('http')?p.vk:'https://vk.com/'+p.vk.replace(/^@/,'')));l.push('END:VCARD');return l.join('\r\n');}
 async function shareProfileVCard(){const p=getProfile();if(!p.name&&!p.phone){showToast('Заполните профиль');return;}const vcf=buildVCard(p);try{if(typeof File!=='undefined'){const file=new File([vcf],'contact.vcf',{type:'text/vcard'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:p.name||'Контакт',text:'Мой контакт'});return;}}}catch(e){}try{const blob=new Blob([vcf],{type:'text/vcard;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='contact.vcf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Файл контакта сохранён');}catch(e){showToast('Не удалось сохранить');}}
 
+/* ---------- Комиссия ---------- */
 function parseCommission(commissionStr,priceStr){const price=parsePrice(priceStr);const raw=String(commissionStr||'').trim();const sharePercent=getProfile().sharePercent||45;if(!raw)return{percent:0,amount:0,sharePercent,shareAmount:0};const num=parseInt(digitsOnly(raw)||'0',10);const hasPct=/%/.test(raw);const hasCur=/(?:₽|руб|р\.)/i.test(raw);let percent=0,amount=0;if(hasPct||(!hasCur&&num<=100)){percent=num;amount=Math.round(price*percent/100);}else{amount=num;percent=price>0?Math.round(amount/price*1000)/10:0;}const shareAmount=Math.round(amount*sharePercent/100);return{percent,amount,sharePercent,shareAmount};}
 function formatCommissionLine(obj){const c=parseCommission(obj.commission,obj.amount!=null?obj.amount:obj.price);if(!c.amount&&!c.percent)return '';return `🏦 ${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽ · 💼 ${c.sharePercent}% = ${c.shareAmount.toLocaleString('ru-RU')} ₽`;}
 function updateCommissionHint(){const el=$('commission-hint');if(!el)return;const comm=(modalBox.querySelector('[name="commission"]')||{}).value||'';const price=(modalBox.querySelector('[name="price"]')||{}).value||'';if(!comm.trim()){el.textContent='';return;}const c=parseCommission(comm,price);el.textContent=`Агентство: ${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽ · Ваша доля ${c.sharePercent}% = ${c.shareAmount.toLocaleString('ru-RU')} ₽`;}
 
+/* ---------- Метро ---------- */
 function haversine(lat1,lon1,lat2,lon2){const R=6371000,t=d=>d*Math.PI/180;const dLat=t(lat2-lat1),dLon=t(lon2-lon1);const a=Math.sin(dLat/2)**2+Math.cos(t(lat1))*Math.cos(t(lat2))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
 async function geocodeAddress(q){const key=GEO_CACHE_PREFIX+q.toLowerCase();try{const c=localStorage.getItem(key);if(c)return JSON.parse(c);}catch(e){}try{const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q);const res=await fetch(url,{headers:{'Accept':'application/json'}});if(!res.ok)return null;const arr=await res.json();if(!arr||!arr.length)return null;const item={lat:parseFloat(arr[0].lat),lon:parseFloat(arr[0].lon)};try{localStorage.setItem(key,JSON.stringify(item));}catch(e){}return item;}catch(e){return null;}}
 async function getMoscowMetroStations(){try{const raw=localStorage.getItem(METRO_CACHE_KEY);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length)return arr;}}catch(e){}try{const res=await fetch('https://api.hh.ru/metro/1');if(!res.ok)return[];const data=await res.json();const out=[];(data.lines||[]).forEach(line=>{(line.stations||[]).forEach(st=>{if(st.lat!=null&&st.lng!=null)out.push({name:st.name,lat:parseFloat(st.lat),lon:parseFloat(st.lng)});});});try{localStorage.setItem(METRO_CACHE_KEY,JSON.stringify(out));}catch(e){}return out;}catch(e){return[];}}
@@ -252,6 +288,7 @@ function nearestStation(lat,lon,stations){let best=null,bestD=Infinity;stations.
 function setFormField(name,value){const el=modalBox.querySelector('[name="'+name+'"]');if(el)el.value=value;}
 async function findMetroForForm(){const addrEl=modalBox.querySelector('[name="address"]');const addr=addrEl?addrEl.value.trim():'';if(!addr){showToast('Сначала введите адрес');return;}const city=getProfile().city||'Москва';const q=addr.toLowerCase().includes(city.toLowerCase())?addr:(city+', '+addr);showToast('Ищу метро...');const geo=await geocodeAddress(q);if(!geo){showToast('Адрес не найден');return;}const stations=await getMoscowMetroStations();if(!stations.length){showToast('Не загружены станции');return;}const st=nearestStation(geo.lat,geo.lon,stations);if(!st){showToast('Станция не найдена');return;}const dM=Math.round(st.distance);const wMin=Math.max(1,Math.round(dM/83));setFormField('metro',st.name);setFormField('metroDistance',dM);setFormField('metroWalk',wMin);showToast('Метро: '+st.name+', '+dM+' м');}
 
+/* ---------- Скрытие мессенджеров ---------- */
 function getHiddenMap(){try{return JSON.parse(localStorage.getItem(HIDDEN_KEY)||'{}')||{};}catch(e){return{};}}
 function saveHiddenMap(m){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify(m));}catch(e){}}
 function hiddenKey(scope,id,ch){return scope+':'+id+':'+ch;}
@@ -264,27 +301,51 @@ function buildChannelLink(channel,entity){const phone=digitsOnly(entity&&entity.
 let pendingLinkOpen=null;
 function attemptOpenChannel(e,href,channel,scope,id,afterFail){if(!href)return;if(e)e.preventDefault();if(pendingLinkOpen){clearTimeout(pendingLinkOpen.timer);try{pendingLinkOpen.cleanup();}catch(_){}pendingLinkOpen=null;}let opened=false;function cleanup(){document.removeEventListener('visibilitychange',onVis);window.removeEventListener('blur',onBlur);window.removeEventListener('pagehide',onPH);}function onBlur(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}function onVis(){if(document.hidden){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}}function onPH(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}document.addEventListener('visibilitychange',onVis);window.addEventListener('blur',onBlur);window.addEventListener('pagehide',onPH);const timer=setTimeout(()=>{cleanup();pendingLinkOpen=null;if(!opened){markLinkHidden(scope,id,channel);showToast('Приложение не открылось — кнопка скрыта');if(typeof afterFail==='function')afterFail();}},2600);pendingLinkOpen={timer,cleanup};setTimeout(()=>{try{window.location.href=href;}catch(_){}},10);}
 
+/* ---------- Данные ---------- */
 function loadDB(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object'){db.objects=Array.isArray(p.objects)?p.objects:[];db.clients=Array.isArray(p.clients)?p.clients:[];db.showings=Array.isArray(p.showings)?p.showings:[];db.deals=Array.isArray(p.deals)?p.deals:[];}}}catch(e){}}
 function saveDB(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
 function findById(arr,id){return arr.find(x=>String(x.id)===String(id));}
 function objectName(id){const o=findById(db.objects,id);return o?o.address:'';}
 function clientName(id){const c=findById(db.clients,id);return c?c.name:'';}
-function normalizeArray(){db.objects.forEach(o=>{if(!o.id)o.id=uid();if(!Array.isArray(o.photos))o.photos=[];if(!Array.isArray(o.priceHistory))o.priceHistory=o.price?[{price:o.price,date:todayISO()}]:[];if(!o.createdAt)o.createdAt=todayISO();if(o.color==null)o.color='';});db.clients.forEach(c=>{if(!c.id)c.id=uid();if(!Array.isArray(c.linkedObjects))c.linkedObjects=[];if(!Array.isArray(c.activities))c.activities=[];if(c.source==null)c.source='';if(c.birthday==null)c.birthday='';});db.showings.forEach(s=>{if(!s.id)s.id=uid();if(!s.duration)s.duration='60';});db.deals.forEach(d=>{if(!d.id)d.id=uid();if(!d.checklist)d.checklist={dkp:false,egrn:false,receipt:false,keys:false};if(!d.template)d.template='sale';if(d.advance==null)d.advance='';});}
+function normalizeArray(){
+  db.objects.forEach(o=>{if(!o.id)o.id=uid();if(!Array.isArray(o.photos))o.photos=[];if(!Array.isArray(o.priceHistory))o.priceHistory=o.price?[{price:o.price,date:todayISO()}]:[];if(!o.createdAt)o.createdAt=todayISO();if(o.color==null)o.color='';if(!Array.isArray(o.tags))o.tags=[];});
+  db.clients.forEach(c=>{if(!c.id)c.id=uid();if(!Array.isArray(c.linkedObjects))c.linkedObjects=[];if(!Array.isArray(c.activities))c.activities=[];if(c.source==null)c.source='';if(c.birthday==null)c.birthday='';if(!Array.isArray(c.tags))c.tags=[];});
+  db.showings.forEach(s=>{if(!s.id)s.id=uid();if(!s.duration)s.duration='60';});
+  db.deals.forEach(d=>{if(!d.id)d.id=uid();if(!d.checklist)d.checklist={dkp:false,egrn:false,receipt:false,keys:false};if(!d.template)d.template='sale';if(d.advance==null)d.advance='';});
+}
 
+/* ---------- Тема ---------- */
 function applyTheme(theme){let real=theme;if(theme==='auto'){real=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=real;localStorage.setItem(THEME_KEY,theme);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',real==='dark'?'#15171A':'#2E7D5B');}
 function currentTheme(){return localStorage.getItem(THEME_KEY)||'light';}
 function nextTheme(t){return t==='light'?'dark':(t==='dark'?'auto':'light');}
 function themeLabel(t){return t==='dark'?'🌙 Тёмная':(t==='auto'?'⚙️ Как в системе':'☀️ Светлая');}
 
+/* ---------- Фото ---------- */
 function compressImage(file,maxSide=900,quality=0.72){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error('read'));r.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('img'));img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;if(w>h&&w>maxSide){h=Math.round(h*maxSide/w);w=maxSide;}else if(h>=w&&h>maxSide){w=Math.round(w*maxSide/h);h=maxSide;}const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);resolve(c.toDataURL('image/jpeg',quality));};img.src=r.result;};r.readAsDataURL(file);});}
 
+/* ---------- PIN ---------- */
 function checkPinGate(){const pin=localStorage.getItem(PIN_KEY);if(!pin)return;const lock=$('pin-lock');lock.style.display='flex';const submit=()=>{const v=$('pin-input').value.trim();if(v===pin){lock.style.display='none';$('pin-input').value='';$('pin-error').textContent='';bootAfterPin();}else{$('pin-error').textContent='Неверный PIN';}};$('pin-submit').onclick=submit;$('pin-input').onkeydown=(e)=>{if(e.key==='Enter')submit();};}
 
-function render(){normalizeArray();const titles={home:'Главная',objects:'Объекты',clients:'Клиенты',calendar:'Календарь',deals:'Сделки',analytics:'Аналитика',more:'Ещё'};title.textContent=titles[activeTab]||'Помощник риелтора';$('btn-back').style.display=activeTab==='home'?'none':'flex';if(activeTab==='home')renderHome();else if(activeTab==='objects')renderObjects();else if(activeTab==='clients')renderClients();else if(activeTab==='calendar')renderCalendar();else if(activeTab==='deals')renderDeals();else if(activeTab==='analytics')renderAnalyticsTab();else renderMore();updateHeaderAvatar();}
+/* ---------- Рендер ---------- */
+function render(){
+  normalizeArray();
+  const titles={home:'Главная',objects:'Объекты',clients:'Клиенты',calendar:'Календарь',deals:'Сделки',analytics:'Аналитика',more:'Ещё'};
+  title.textContent=titles[activeTab]||'Помощник риелтора';
+  $('btn-back').style.display=activeTab==='home'?'none':'flex';
+  if(activeTab==='home'){selectMode=false;selectScope=null;selectedIds.clear();renderHome();}
+  else if(activeTab==='objects')renderObjects();
+  else if(activeTab==='clients')renderClients();
+  else if(activeTab==='calendar')renderCalendar();
+  else if(activeTab==='deals')renderDeals();
+  else if(activeTab==='analytics')renderAnalyticsTab();
+  else renderMore();
+  updateHeaderAvatar();
+}
 
 function searchHtml(ph){return `<div class="search-box"><input id="search-input" type="search" placeholder="${ph}" value="${esc(searchQuery)}"></div>`;}
 function bindSearch(cb){const inp=$('search-input');if(!inp)return;inp.addEventListener('input',()=>{searchQuery=inp.value;cb();});}
 
+/* ---------- Главная ---------- */
 function renderHome(){
   const p=getProfile();
   const today=todayISO();
@@ -299,14 +360,25 @@ function renderHome(){
   const helloName=p.name?p.name.split(' ')[0]:'Коллега';
   const todayShows=db.showings.filter(s=>s.date===today&&!s.done);
   const tomorrowShows=db.showings.filter(s=>s.date===addDaysISO(today,1)&&!s.done);
-  const todos=getTodos().filter(t=>!t.done&&(t.date===''||t.date<=today));
+  const todos=getTodos().filter(t=>!t.done);
+  const overdueTodos=todos.filter(t=>t.date&&t.date<today);
+  const todayTodos=todos.filter(t=>t.date===today);
   const birthdays=db.clients.filter(c=>c.birthday&&c.birthday.slice(5)===today.slice(5));
+  const stale=db.clients.filter(c=>{const cutoff=addDaysISO(today,-14);return !c.lastContact||c.lastContact<cutoff;});
 
   const todayLines=[];
   todayShows.forEach(s=>todayLines.push(`<div class="activity-row"><b>🏠 ${esc(s.time)} — ${esc(objectName(s.objectId)||'объект')}</b>${s.clientId?' · '+esc(clientName(s.clientId)):''}</div>`));
   tomorrowShows.forEach(s=>todayLines.push(`<div class="activity-row"><b>📅 Завтра ${esc(s.time)} — ${esc(objectName(s.objectId)||'объект')}</b>${s.clientId?' · '+esc(clientName(s.clientId)):''}</div>`));
-  todos.forEach(t=>todayLines.push(`<div class="activity-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-action="todo-toggle" data-id="${esc(t.id)}"><span>${esc(t.text)}</span></label></div>`));
+  if(overdueTodos.length){
+    todayLines.push(`<div class="activity-row" style="border-left:3px solid #D9534F"><b>⚠️ Просрочено задач: ${overdueTodos.length}</b></div>`);
+    overdueTodos.slice(0,3).forEach(t=>todayLines.push(`<div class="activity-row" style="border-left:3px solid #D9534F"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-action="todo-toggle" data-id="${esc(t.id)}"><span>${esc(t.text)}${t.date?' · '+esc(formatDateRu(t.date)):''}</span></label></div>`));
+  }
+  todayTodos.forEach(t=>todayLines.push(`<div class="activity-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-action="todo-toggle" data-id="${esc(t.id)}"><span>${esc(t.text)}</span></label></div>`));
   birthdays.forEach(c=>todayLines.push(`<div class="activity-row"><b>🎂 ${esc(c.name)}</b>${c.phone?' · '+esc(c.phone):''}</div>`));
+  if(stale.length){
+    todayLines.push(`<div class="activity-row"><b>⚠️ Давно не связывались: ${stale.length}</b></div>`);
+    stale.slice(0,3).forEach(c=>todayLines.push(`<div class="activity-row"><b>${esc(c.name)}</b>${c.phone?' · '+esc(c.phone):''}${c.lastContact?' · '+esc(formatDateRu(c.lastContact)):''} <button class="link-btn small" data-action="remind-client" data-id="${esc(c.id)}" style="margin-left:6px">📞 Напомнить</button></div>`));
+  }
 
   main.innerHTML=`
     <div class="hello-card">
@@ -337,7 +409,7 @@ function renderHome(){
         <button type="button" class="tile" data-go="calendar"><div class="tile-ico orange">📅</div><div class="tile-title">Календарь</div>${counts.showings?`<div class="tile-badge">${counts.showings}</div>`:''}</button>
         <button type="button" class="tile" data-go="deals"><div class="tile-ico green">💰</div><div class="tile-title">Сделки</div>${counts.deals?`<div class="tile-badge">${counts.deals}</div>`:''}</button>
         <button type="button" class="tile" data-go="analytics"><div class="tile-ico purple">📊</div><div class="tile-title">Аналитика</div></button>
-        <button type="button" class="tile" data-go="more"><div class="tile-ico teal">⋯</div><div class="tile-title">Ещё</div></button>
+        <button type="button" class="tile" data-go="more"><div class="tile-ico teal">⋯</div><div class="tile-title">Ещё</div>${counts.todos?`<div class="tile-badge">${counts.todos}</div>`:''}</button>
       </div>
     </div>
 
@@ -347,9 +419,7 @@ function renderHome(){
     </div>
   `;
 
-  main.querySelectorAll('.tile[data-go]').forEach(btn=>{
-    btn.onclick=()=>{activeTab=btn.dataset.go;searchQuery='';render();};
-  });
+  main.querySelectorAll('.tile[data-go]').forEach(btn=>{btn.onclick=()=>{activeTab=btn.dataset.go;searchQuery='';render();};});
   main.querySelectorAll('.tile[data-create]').forEach(btn=>{
     btn.onclick=()=>{
       const kind=btn.dataset.create;
@@ -363,40 +433,301 @@ function renderHome(){
   });
 }
 
-function renderObjects(){const chips=`<div class="chips"><button class="chip ${objectFilter==='all'?'active':''}" data-action="obj-filter" data-filter="all">Все</button>${OBJECT_STATUSES.map(s=>`<button class="chip ${objectFilter===s.key?'active':''}" data-action="obj-filter" data-filter="${s.key}">${s.label}</button>`).join('')}<button class="chip ${objectFilter==='color_red'?'active':''}" data-action="obj-filter" data-filter="color_red">🔴 Срочные</button><button class="chip ${objectFilter==='color_yellow'?'active':''}" data-action="obj-filter" data-filter="color_yellow">🟡</button></div>`;main.innerHTML=searchHtml('Адрес или телефон собственника')+chips+`<div id="list"></div>`;const listEl=$('list');function draw(){const q=searchQuery.trim().toLowerCase(),qd=digitsOnly(q);const items=db.objects.filter(o=>{if(objectFilter==='all')return true;if(objectFilter==='color_red')return(o.color||'')==='red';if(objectFilter==='color_yellow')return(o.color||'')==='yellow';return(o.status||'active')===objectFilter;}).filter(o=>{if(!q)return true;const am=(o.address||'').toLowerCase().includes(q)||(o.district||'').toLowerCase().includes(q)||(o.metro||'').toLowerCase().includes(q);const om=qd.length>=3&&digitsOnly(o.ownerPhone).includes(qd);return am||om;}).slice().reverse();if(!items.length){listEl.innerHTML=`<div class="empty">Пока нет ни одного объекта</div>`;return;}listEl.innerHTML=items.map(o=>{const st=statusOfObject(o),tp=typeOfObject(o);const bc=st.key==='sold'?'sold':(st.key==='archive'?'archive':'');const cc=o.color?(' color-'+o.color):'';const mp=[];if(o.type)mp.push(tp.label);if(o.district)mp.push(o.district);if(o.rooms)mp.push(o.rooms+' комн.');if(o.area)mp.push(o.area+' м²');if(o.floor||o.floors)mp.push((o.floor||'?')+'/'+(o.floors||'?')+' эт.');const fp=(o.photos&&o.photos.length&&photoCache[o.photos[0]])?photoCache[o.photos[0]]:'';const ph=fp?`<div class="obj-thumb-wrap" data-action="view-object-photos" data-id="${esc(o.id)}"><img class="obj-thumb" src="${fp}" alt="">${o.photos.length>1?`<span class="obj-photo-count">📷 ${o.photos.length}</span>`:''}</div>`:'';const oe={phone:o.ownerPhone,tg:o.ownerTg,max:o.ownerMax,vk:''};const oCh={wa:buildChannelLink('wa',oe),max:buildChannelLink('max',oe),tg:buildChannelLink('tg',oe)};const ol=[];if(o.ownerPhone)ol.push(`<a class="link-btn" href="${esc(telHref(o.ownerPhone))}"><span class="ico-phone">${ICONS.phone}</span> Собственник</a>`);if(oCh.wa&&!isLinkHidden('o',o.id,'wa'))ol.push(`<a class="link-btn" data-link-channel="wa" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.wa)}"><span class="ico-wa">${ICONS.wa}</span> WA</a>`);if(oCh.max&&!isLinkHidden('o',o.id,'max'))ol.push(`<a class="link-btn" data-link-channel="max" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);if(oCh.tg&&!isLinkHidden('o',o.id,'tg'))ol.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.tg)}"><span class="ico-tg">${ICONS.tg}</span> TG</a>`);const ml=o.metro?`<div class="meta">🚇 ${esc(o.metro)}${o.metroDistance?' · '+esc(o.metroDistance)+' м':''}${o.metroWalk?' · ~'+esc(o.metroWalk)+' мин пешком':''}</div>`:'';const cl=formatCommissionLine(o);const dom=daysOnMarket(o);const domLine=dom?`<div class="meta">📅 в продаже: ${esc(dom)}</div>`:'';const oh=getHiddenFor('o',o.id);const oT={wa:'WA',tg:'TG',max:'MAX'};const oHR=oh.length?`<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="o" data-id="${esc(o.id)}">🔕 Скрыто: ${esc(oh.map(c=>oT[c]||c).join(', '))} · Вернуть</button></div>`:'';const actionRow=`<div class="link-row" style="margin-top:8px"><button class="link-btn small" data-action="obj-print" data-id="${esc(o.id)}" title="Печать">🖨</button><button class="link-btn small" data-action="obj-qr" data-id="${esc(o.id)}" title="QR">📱</button><button class="link-btn small" data-action="obj-similar" data-id="${esc(o.id)}" title="Похожие">🔗</button><button class="link-btn small" data-action="obj-showings" data-id="${esc(o.id)}" title="История показов">📅</button><button class="link-btn small" data-action="obj-describe" data-id="${esc(o.id)}" title="Описание">✍️</button></div>`;return `<div class="card${cc}" data-action="edit-object" data-id="${esc(o.id)}">${ph}<div class="row"><h3>${esc(o.address)}</h3><span class="badge ${bc}">${esc(st.label)}</span></div><div class="price">${esc(o.price)}</div>${mp.length?`<div class="meta">${esc(mp.join(' · '))}</div>`:''}${ml}${cl?`<div class="meta">${esc(cl)}</div>`:''}${domLine}${o.note?`<div class="meta">${esc(o.note)}</div>`:''}${ol.length?`<div class="link-row">${ol.join('')}</div>`:''}${actionRow}${oHR}</div>`;}).join('');}bindSearch(draw);draw();}
+/* ---------- Сортировки ---------- */
+function sortObjectsList(items){
+  const s=sortPrefs.objects;
+  const copy=items.slice();
+  if(s==='price_asc')copy.sort((a,b)=>parsePrice(a.price)-parsePrice(b.price));
+  else if(s==='price_desc')copy.sort((a,b)=>parsePrice(b.price)-parsePrice(a.price));
+  else if(s==='date_desc')copy.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  else if(s==='date_asc')copy.sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||''));
+  else if(s==='dom_desc'){
+    const days=o=>{if(!o.createdAt)return 0;return Math.floor((Date.now()-new Date(o.createdAt))/86400000);};
+    copy.sort((a,b)=>days(b)-days(a));
+  }
+  else if(s==='address')copy.sort((a,b)=>(a.address||'').localeCompare(b.address||''));
+  else copy.reverse();
+  return copy;
+}
+function sortClientsList(items){
+  const s=sortPrefs.clients;
+  const copy=items.slice();
+  if(s==='name')copy.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  else if(s==='lastContact_desc')copy.sort((a,b)=>(b.lastContact||'').localeCompare(a.lastContact||''));
+  else if(s==='lastContact_asc')copy.sort((a,b)=>(a.lastContact||'').localeCompare(b.lastContact||''));
+  else if(s==='status')copy.sort((a,b)=>(a.status||'').localeCompare(b.status||''));
+  else copy.reverse();
+  return copy;
+}
 
-function renderClients(){const srcChips=CLIENT_SOURCES.filter(s=>s.value).map(s=>`<button class="chip ${clientFilter==='src_'+s.value?'active':''}" data-action="client-filter" data-filter="src_${s.value}">${s.label}</button>`).join('');const chips=`<div class="chips"><button class="chip ${clientFilter==='all'?'active':''}" data-action="client-filter" data-filter="all">Все</button>${CLIENT_STATUSES.map(s=>`<button class="chip ${clientFilter===s.key?'active':''}" data-action="client-filter" data-filter="${s.key}">${s.label}</button>`).join('')}<button class="chip ${clientFilter==='nostalk'?'active':''}" data-action="client-filter" data-filter="nostalk">Давно не связывались</button><button class="chip ${clientFilter==='birthday'?'active':''}" data-action="client-filter" data-filter="birthday">🎂</button>${srcChips}</div>`;main.innerHTML=searchHtml('Имя, телефон, MAX, Telegram, ВК')+`<button class="btn btn-secondary" data-action="import-contacts" style="width:100%;margin-bottom:8px">📥 Импорт из телефона</button><button class="btn btn-secondary" data-action="import-csv" style="width:100%;margin-bottom:10px">📊 Импорт из CSV</button>`+chips+`<div id="list"></div>`;const listEl=$('list');function draw(){const q=searchQuery.trim().toLowerCase(),qd=digitsOnly(q),cutoff=addDaysISO(todayISO(),-14),today=todayISO();let items=db.clients.filter(c=>{if(!q)return true;const nm=(c.name||'').toLowerCase().includes(q);const pm=qd.length>=3&&digitsOnly(c.phone).includes(qd);const mm=(c.max||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(c.max).includes(qd));const tm=(c.tg||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(c.tg).includes(qd));const vm=(c.vk||'').toLowerCase().includes(q);return nm||pm||mm||tm||vm;});if(clientFilter==='nostalk')items=items.filter(c=>(c.lastContact||'')===''||(c.lastContact||'')<cutoff);else if(clientFilter==='birthday'){items=items.filter(c=>{if(!c.birthday)return false;const md=c.birthday.slice(5),tMd=today.slice(5),t2=addDaysISO(today,1).slice(5);return md===tMd||md===t2;});}else if(clientFilter&&clientFilter.indexOf('src_')===0)items=items.filter(c=>(c.source||'')===clientFilter.slice(4));else if(clientFilter!=='all')items=items.filter(c=>(c.status||'new')===clientFilter);items=items.slice().reverse();if(!items.length){listEl.innerHTML=`<div class="empty">Пока нет ни одного клиента</div>`;return;}listEl.innerHTML=items.map(c=>{const st=statusOfClient(c),tp=typeOfClient(c),src=sourceOfClient(c);const tel=telHref(c.phone);const ch={wa:buildChannelLink('wa',c),vk:buildChannelLink('vk',c),max:buildChannelLink('max',c),tg:buildChannelLink('tg',c)};const links=[];if(tel)links.push(`<a class="link-btn" href="${esc(tel)}"><span class="ico-phone">${ICONS.phone}</span> Позвонить</a>`);if(ch.wa&&!isLinkHidden('c',c.id,'wa'))links.push(`<a class="link-btn" data-link-channel="wa" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.wa)}"><span class="ico-wa">${ICONS.wa}</span> WhatsApp</a>`);if(ch.vk&&!isLinkHidden('c',c.id,'vk'))links.push(`<a class="link-btn" data-link-channel="vk" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.vk)}"><span class="ico-vk">${ICONS.vk}</span> ВК</a>`);if(ch.max&&!isLinkHidden('c',c.id,'max'))links.push(`<a class="link-btn" data-link-channel="max" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);if(ch.tg&&!isLinkHidden('c',c.id,'tg'))links.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.tg)}"><span class="ico-tg">${ICONS.tg}</span> Telegram</a>`);if(c.phone)links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}"><span class="ico-copy">${ICONS.copy}</span> Копировать</button>`);links.push(`<button class="link-btn" data-action="share-my-contact">📇 Мой контакт</button>`);const ld=db.deals.filter(d=>String(d.clientId)===String(c.id));const bc=st.key==='deal'?'':(st.key==='fail'?'red':'');const bdayToday=c.birthday&&c.birthday.slice(5)===today.slice(5);const hc=getHiddenFor('c',c.id);const chT={wa:'WhatsApp',vk:'ВК',tg:'Telegram',max:'MAX'};const hn=hc.map(x=>chT[x]||x).join(', ');const hr=hc.length?`<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="c" data-id="${esc(c.id)}">🔕 Скрыто: ${esc(hn)} · Вернуть</button></div>`:'';const acts=Array.isArray(c.activities)?c.activities.slice(-3).reverse():[];return `<div class="card" data-action="edit-client" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.name)}${src.value?`<span class="source-chip">${esc(src.label)}</span>`:''}${bdayToday?' 🎂':''}</h3><span class="badge ${bc}">${esc(st.label)}</span></div><div class="price" style="color:var(--text)">${esc(c.phone)}</div><div class="meta">${esc(tp.label)}${c.budget?' · Бюджет: '+esc(c.budget):''}${c.birthday?' · 🎂 '+esc(formatDateRu(c.birthday)):''}</div>${c.lastContact?`<div class="meta">Последний контакт: ${esc(formatDateRu(c.lastContact))}</div>`:''}${c.note?`<div class="meta">${esc(c.note)}</div>`:''}${acts.length?`<div style="margin-top:8px">${acts.map(a=>{const t=ACTIVITY_TYPES.find(x=>x.value===a.type)||ACTIVITY_TYPES[4];return `<div class="activity-row"><div class="date">${esc(formatDateRu(a.date))} ${t.label}</div>${esc(a.text)}</div>`;}).join('')}</div>`:''}${ld.length?`<div class="meta">Сделок: ${ld.length}</div>`:''}${links.length?`<div class="link-row">${links.join('')}</div>`:''}${hr}</div>`;}).join('');}bindSearch(draw);draw();}
+/* ---------- Мультивыбор ---------- */
+function enterSelectMode(scope){selectMode=true;selectScope=scope;selectedIds.clear();render();}
+function exitSelectMode(){selectMode=false;selectScope=null;selectedIds.clear();render();}
+function toggleSelect(id){if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);render();}
+function showUndoToast(text,restoreFn){
+  undoText.textContent=text;
+  undoT.classList.add('show');
+  lastDeleted=restoreFn;
+  clearTimeout(undoTimer);
+  undoTimer=setTimeout(()=>{undoT.classList.remove('show');lastDeleted=null;},5000);
+}
+undoBtn.onclick=()=>{
+  if(typeof lastDeleted==='function'){lastDeleted();}
+  undoT.classList.remove('show');
+  clearTimeout(undoTimer);
+  lastDeleted=null;
+};
 
+function bulkDelete(){
+  if(!selectedIds.size)return;
+  const scope=selectScope;
+  const arr=scope==='objects'?db.objects:db.clients;
+  const removed=arr.filter(x=>selectedIds.has(x.id));
+  if(!removed.length)return;
+  if(!confirm('Удалить выбранные ('+removed.length+')?'))return;
+  if(scope==='objects'){
+    db.objects=db.objects.filter(x=>!selectedIds.has(x.id));
+    removed.forEach(o=>(o.photos||[]).forEach(pid=>{delete photoCache[pid];idbDeletePhoto(pid);}));
+  } else {
+    db.clients=db.clients.filter(x=>!selectedIds.has(x.id));
+  }
+  saveDB();
+  const backup=JSON.parse(JSON.stringify(removed));
+  exitSelectMode();
+  showToast('Удалено: '+removed.length);
+  showUndoToast('Удалено: '+removed.length,()=>{
+    if(scope==='objects')db.objects.push(...backup); else db.clients.push(...backup);
+    saveDB();render();
+  });
+}
+
+function bulkSetStatus(){
+  if(!selectedIds.size)return;
+  const scope=selectScope;
+  if(scope==='objects'){
+    const opts=OBJECT_STATUSES.map(s=>s.key+' — '+s.label).join('\n');
+    const v=prompt('Новый статус для выбранных ('+selectedIds.size+'):\n'+opts,'active');
+    if(!v)return;
+    const key=v.trim().toLowerCase();
+    const found=OBJECT_STATUSES.find(s=>s.key===key);
+    if(!found){showToast('Неизвестный статус');return;}
+    db.objects.forEach(o=>{if(selectedIds.has(o.id))o.status=found.key;});
+    saveDB();exitSelectMode();showToast('Статус изменён');
+  } else {
+    const opts=CLIENT_STATUSES.map(s=>s.key+' — '+s.label).join('\n');
+    const v=prompt('Новый статус для выбранных ('+selectedIds.size+'):\n'+opts,'new');
+    if(!v)return;
+    const key=v.trim().toLowerCase();
+    const found=CLIENT_STATUSES.find(s=>s.key===key);
+    if(!found){showToast('Неизвестный статус');return;}
+    db.clients.forEach(c=>{if(selectedIds.has(c.id))c.status=found.key;});
+    saveDB();exitSelectMode();showToast('Статус изменён');
+  }
+}
+function bulkAddTag(){
+  if(!selectedIds.size)return;
+  const scope=selectScope;
+  const tag=prompt('Добавить тег к выбранным ('+selectedIds.size+'):','');
+  if(!tag)return;
+  const t=tag.trim().toLowerCase();
+  if(!t)return;
+  const arr=scope==='objects'?db.objects:db.clients;
+  arr.forEach(x=>{if(selectedIds.has(x.id)){if(!Array.isArray(x.tags))x.tags=[];if(!x.tags.includes(t))x.tags.push(t);}});
+  saveDB();exitSelectMode();showToast('Тег добавлен');
+}
+
+/* ---------- Объекты ---------- */
+function renderObjects(){
+  const sortOptions=[['default','По умолчанию'],['price_asc','Цена ↑'],['price_desc','Цена ↓'],['date_desc','Новые'],['dom_desc','Долго в продаже'],['address','По адресу']];
+  const sortRow=`<div class="sort-row">
+    <select id="obj-sort">${sortOptions.map(([v,l])=>`<option value="${v}" ${sortPrefs.objects===v?'selected':''}>${l}</option>`).join('')}</select>
+    <button id="btn-select-obj" class="${selectMode&&selectScope==='objects'?'active':''}">${selectMode&&selectScope==='objects'?'Отмена':'Выбрать'}</button>
+  </div>`;
+  const chips=`<div class="chips"><button class="chip ${objectFilter==='all'?'active':''}" data-action="obj-filter" data-filter="all">Все</button>${OBJECT_STATUSES.map(s=>`<button class="chip ${objectFilter===s.key?'active':''}" data-action="obj-filter" data-filter="${s.key}">${s.label}</button>`).join('')}<button class="chip ${objectFilter==='color_red'?'active':''}" data-action="obj-filter" data-filter="color_red">🔴 Срочные</button><button class="chip ${objectFilter==='color_yellow'?'active':''}" data-action="obj-filter" data-filter="color_yellow">🟡</button></div>`;
+  main.innerHTML=searchHtml('Адрес, метро или телефон собственника')+sortRow+chips+`<div id="list"></div>`;
+  const listEl=$('list');
+
+  $('obj-sort').onchange=(e)=>{sortPrefs.objects=e.target.value;saveSortPrefs();draw();};
+  $('btn-select-obj').onclick=()=>{if(selectMode&&selectScope==='objects')exitSelectMode();else enterSelectMode('objects');};
+
+  function draw(){
+    const q=searchQuery.trim().toLowerCase(),qd=digitsOnly(q);
+    let items=db.objects.filter(o=>{if(objectFilter==='all')return true;if(objectFilter==='color_red')return(o.color||'')==='red';if(objectFilter==='color_yellow')return(o.color||'')==='yellow';return(o.status||'active')===objectFilter;}).filter(o=>{if(!q)return true;const am=(o.address||'').toLowerCase().includes(q)||(o.district||'').toLowerCase().includes(q)||(o.metro||'').toLowerCase().includes(q);const om=qd.length>=3&&digitsOnly(o.ownerPhone).includes(qd);return am||om;});
+    items=sortObjectsList(items);
+    if(!items.length){listEl.innerHTML=`<div class="empty">Пока нет ни одного объекта</div>`;return;}
+    listEl.innerHTML=items.map(o=>{
+      const st=statusOfObject(o),tp=typeOfObject(o);
+      const bc=st.key==='sold'?'sold':(st.key==='archive'?'archive':'');
+      const cc=o.color?(' color-'+o.color):'';
+      const mp=[];if(o.type)mp.push(tp.label);if(o.district)mp.push(o.district);if(o.rooms)mp.push(o.rooms+' комн.');if(o.area)mp.push(o.area+' м²');if(o.floor||o.floors)mp.push((o.floor||'?')+'/'+(o.floors||'?')+' эт.');
+      const fp=(o.photos&&o.photos.length&&photoCache[o.photos[0]])?photoCache[o.photos[0]]:'';
+      const ph=fp?`<div class="obj-thumb-wrap" data-action="view-object-photos" data-id="${esc(o.id)}"><img class="obj-thumb" src="${fp}" alt="">${o.photos.length>1?`<span class="obj-photo-count">📷 ${o.photos.length}</span>`:''}</div>`:'';
+      const oe={phone:o.ownerPhone,tg:o.ownerTg,max:o.ownerMax,vk:''};
+      const oCh={wa:buildChannelLink('wa',oe),max:buildChannelLink('max',oe),tg:buildChannelLink('tg',oe)};
+      const ol=[];if(o.ownerPhone)ol.push(`<a class="link-btn" href="${esc(telHref(o.ownerPhone))}"><span class="ico-phone">${ICONS.phone}</span> Собственник</a>`);
+      if(oCh.wa&&!isLinkHidden('o',o.id,'wa'))ol.push(`<a class="link-btn" data-link-channel="wa" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.wa)}"><span class="ico-wa">${ICONS.wa}</span> WA</a>`);
+      if(oCh.max&&!isLinkHidden('o',o.id,'max'))ol.push(`<a class="link-btn" data-link-channel="max" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
+      if(oCh.tg&&!isLinkHidden('o',o.id,'tg'))ol.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.tg)}"><span class="ico-tg">${ICONS.tg}</span> TG</a>`);
+      const ml=o.metro?`<div class="meta">🚇 ${esc(o.metro)}${o.metroDistance?' · '+esc(o.metroDistance)+' м':''}${o.metroWalk?' · ~'+esc(o.metroWalk)+' мин пешком':''}</div>`:'';
+      const cl=formatCommissionLine(o);
+      const dom=daysOnMarket(o);const domLine=dom?`<div class="meta">📅 в продаже: ${esc(dom)}</div>`:'';
+      const oh=getHiddenFor('o',o.id);const oT={wa:'WA',tg:'TG',max:'MAX'};
+      const oHR=oh.length?`<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="o" data-id="${esc(o.id)}">🔕 Скрыто: ${esc(oh.map(c=>oT[c]||c).join(', '))} · Вернуть</button></div>`:'';
+      const actionRow=`<div class="link-row" style="margin-top:8px"><button class="link-btn small" data-action="obj-print" data-id="${esc(o.id)}" title="Печать">🖨</button><button class="link-btn small" data-action="obj-qr" data-id="${esc(o.id)}" title="QR">📱</button><button class="link-btn small" data-action="obj-similar" data-id="${esc(o.id)}" title="Похожие">🔗</button><button class="link-btn small" data-action="obj-showings" data-id="${esc(o.id)}" title="История показов">📅</button><button class="link-btn small" data-action="obj-describe" data-id="${esc(o.id)}" title="Описание">✍️</button><button class="link-btn small" data-action="obj-matching" data-id="${esc(o.id)}" title="Кому подходит">🎯</button></div>`;
+      const tagsHtml=(o.tags&&o.tags.length)?`<div class="tags-row">${o.tags.map(t=>`<span class="tag-badge" data-action="tag-filter-obj" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:'';
+      const isSel=selectMode&&selectScope==='objects';
+      const selectedClass=isSel&&selectedIds.has(o.id)?' selected':'';
+      const checkHtml=isSel?`<div class="select-check">${selectedIds.has(o.id)?'✓':''}</div>`:'';
+      return `<div class="card${cc}${selectedClass}" data-action="edit-object" data-id="${esc(o.id)}">${checkHtml}${ph}<div class="row"><h3>${esc(o.address)}</h3><span class="badge ${bc}">${esc(st.label)}</span></div><div class="price">${esc(o.price)}</div>${mp.length?`<div class="meta">${esc(mp.join(' · '))}</div>`:''}${ml}${cl?`<div class="meta">${esc(cl)}</div>`:''}${domLine}${o.note?`<div class="meta">${esc(o.note)}</div>`:''}${tagsHtml}${ol.length?`<div class="link-row">${ol.join('')}</div>`:''}${actionRow}${oHR}</div>`;
+    }).join('');
+  }
+  bindSearch(draw);
+  draw();
+  if(selectMode&&selectScope==='objects')renderSelectBar();
+}
+
+/* ---------- Клиенты ---------- */
+function renderClients(){
+  const sortOptions=[['default','По умолчанию'],['name','По имени'],['lastContact_desc','Свежие контакты'],['lastContact_asc','Давно не связывались'],['status','По статусу']];
+  const sortRow=`<div class="sort-row">
+    <select id="client-sort">${sortOptions.map(([v,l])=>`<option value="${v}" ${sortPrefs.clients===v?'selected':''}>${l}</option>`).join('')}</select>
+    <button id="btn-select-client" class="${selectMode&&selectScope==='clients'?'active':''}">${selectMode&&selectScope==='clients'?'Отмена':'Выбрать'}</button>
+  </div>`;
+  const srcChips=CLIENT_SOURCES.filter(s=>s.value).map(s=>`<button class="chip ${clientFilter==='src_'+s.value?'active':''}" data-action="client-filter" data-filter="src_${s.value}">${s.label}</button>`).join('');
+  const chips=`<div class="chips"><button class="chip ${clientFilter==='all'?'active':''}" data-action="client-filter" data-filter="all">Все</button>${CLIENT_STATUSES.map(s=>`<button class="chip ${clientFilter===s.key?'active':''}" data-action="client-filter" data-filter="${s.key}">${s.label}</button>`).join('')}<button class="chip ${clientFilter==='nostalk'?'active':''}" data-action="client-filter" data-filter="nostalk">Давно не связывались</button><button class="chip ${clientFilter==='birthday'?'active':''}" data-action="client-filter" data-filter="birthday">🎂</button>${srcChips}</div>`;
+  main.innerHTML=searchHtml('Имя, телефон, MAX, Telegram, ВК')+sortRow+`<button class="btn btn-secondary" data-action="import-contacts" style="width:100%;margin-bottom:8px">📥 Импорт из телефона</button><button class="btn btn-secondary" data-action="import-csv" style="width:100%;margin-bottom:10px">📊 Импорт из CSV</button>`+chips+`<div id="list"></div>`;
+  const listEl=$('list');
+
+  $('client-sort').onchange=(e)=>{sortPrefs.clients=e.target.value;saveSortPrefs();draw();};
+  $('btn-select-client').onclick=()=>{if(selectMode&&selectScope==='clients')exitSelectMode();else enterSelectMode('clients');};
+
+  function draw(){
+    const q=searchQuery.trim().toLowerCase(),qd=digitsOnly(q),cutoff=addDaysISO(todayISO(),-14),today=todayISO();
+    let items=db.clients.filter(c=>{if(!q)return true;const nm=(c.name||'').toLowerCase().includes(q);const pm=qd.length>=3&&digitsOnly(c.phone).includes(qd);const mm=(c.max||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(c.max).includes(qd));const tm=(c.tg||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(c.tg).includes(qd));const vm=(c.vk||'').toLowerCase().includes(q);return nm||pm||mm||tm||vm;});
+    if(clientFilter==='nostalk')items=items.filter(c=>(c.lastContact||'')===''||(c.lastContact||'')<cutoff);
+    else if(clientFilter==='birthday'){items=items.filter(c=>{if(!c.birthday)return false;const md=c.birthday.slice(5),tMd=today.slice(5),t2=addDaysISO(today,1).slice(5);return md===tMd||md===t2;});}
+    else if(clientFilter&&clientFilter.indexOf('src_')===0)items=items.filter(c=>(c.source||'')===clientFilter.slice(4));
+    else if(clientFilter!=='all')items=items.filter(c=>(c.status||'new')===clientFilter);
+    items=sortClientsList(items);
+    if(!items.length){listEl.innerHTML=`<div class="empty">Пока нет ни одного клиента</div>`;return;}
+    listEl.innerHTML=items.map(c=>{
+      const st=statusOfClient(c),tp=typeOfClient(c),src=sourceOfClient(c);
+      const tel=telHref(c.phone);
+      const ch={wa:buildChannelLink('wa',c),vk:buildChannelLink('vk',c),max:buildChannelLink('max',c),tg:buildChannelLink('tg',c)};
+      const links=[];if(tel)links.push(`<a class="link-btn" href="${esc(tel)}"><span class="ico-phone">${ICONS.phone}</span> Позвонить</a>`);
+      if(ch.wa&&!isLinkHidden('c',c.id,'wa'))links.push(`<a class="link-btn" data-link-channel="wa" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.wa)}"><span class="ico-wa">${ICONS.wa}</span> WhatsApp</a>`);
+      if(ch.vk&&!isLinkHidden('c',c.id,'vk'))links.push(`<a class="link-btn" data-link-channel="vk" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.vk)}"><span class="ico-vk">${ICONS.vk}</span> ВК</a>`);
+      if(ch.max&&!isLinkHidden('c',c.id,'max'))links.push(`<a class="link-btn" data-link-channel="max" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
+      if(ch.tg&&!isLinkHidden('c',c.id,'tg'))links.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(ch.tg)}"><span class="ico-tg">${ICONS.tg}</span> Telegram</a>`);
+      if(c.phone)links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}"><span class="ico-copy">${ICONS.copy}</span> Копировать</button>`);
+      links.push(`<button class="link-btn" data-action="share-my-contact">📇 Мой контакт</button>`);
+      links.push(`<button class="link-btn" data-action="remind-client" data-id="${esc(c.id)}">⏰ Напомнить</button>`);
+      links.push(`<button class="link-btn" data-action="matching-objects" data-id="${esc(c.id)}">🎯 Объекты</button>`);
+      const ld=db.deals.filter(d=>String(d.clientId)===String(c.id));
+      const bc=st.key==='deal'?'':(st.key==='fail'?'red':'');
+      const bdayToday=c.birthday&&c.birthday.slice(5)===today.slice(5);
+      const hc=getHiddenFor('c',c.id);const chT={wa:'WhatsApp',vk:'ВК',tg:'Telegram',max:'MAX'};
+      const hn=hc.map(x=>chT[x]||x).join(', ');
+      const hr=hc.length?`<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="c" data-id="${esc(c.id)}">🔕 Скрыто: ${esc(hn)} · Вернуть</button></div>`:'';
+      const acts=Array.isArray(c.activities)?c.activities.slice(-3).reverse():[];
+      const tagsHtml=(c.tags&&c.tags.length)?`<div class="tags-row">${c.tags.map(t=>`<span class="tag-badge" data-action="tag-filter-client" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:'';
+      const isSel=selectMode&&selectScope==='clients';
+      const selectedClass=isSel&&selectedIds.has(c.id)?' selected':'';
+      const checkHtml=isSel?`<div class="select-check">${selectedIds.has(c.id)?'✓':''}</div>`:'';
+      return `<div class="card${selectedClass}" data-action="edit-client" data-id="${esc(c.id)}">${checkHtml}<div class="row"><h3>${esc(c.name)}${src.value?`<span class="source-chip">${esc(src.label)}</span>`:''}${bdayToday?' 🎂':''}</h3><span class="badge ${bc}">${esc(st.label)}</span></div><div class="price" style="color:var(--text)">${esc(c.phone)}</div><div class="meta">${esc(tp.label)}${c.budget?' · Бюджет: '+esc(c.budget):''}${c.birthday?' · 🎂 '+esc(formatDateRu(c.birthday)):''}</div>${c.lastContact?`<div class="meta">Последний контакт: ${esc(formatDateRu(c.lastContact))}</div>`:''}${c.note?`<div class="meta">${esc(c.note)}</div>`:''}${tagsHtml}${acts.length?`<div style="margin-top:8px">${acts.map(a=>{const t=ACTIVITY_TYPES.find(x=>x.value===a.type)||ACTIVITY_TYPES[4];return `<div class="activity-row"><div class="date">${esc(formatDateRu(a.date))} ${t.label}</div>${esc(a.text)}</div>`;}).join('')}</div>`:''}${ld.length?`<div class="meta">Сделок: ${ld.length}</div>`:''}${links.length?`<div class="link-row">${links.join('')}</div>`:''}${hr}</div>`;
+    }).join('');
+  }
+  bindSearch(draw);
+  draw();
+  if(selectMode&&selectScope==='clients')renderSelectBar();
+}
+
+function renderSelectBar(){
+  const cnt=selectedIds.size;
+  let bar=document.getElementById('select-bar');
+  if(!bar){
+    bar=document.createElement('div');
+    bar.id='select-bar';
+    bar.className='select-bar';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML=`<div class="count">Выбрано: ${cnt}</div>
+    <button class="btn btn-secondary" id="sel-status">Сменить статус</button>
+    <button class="btn btn-secondary" id="sel-tag">Добавить тег</button>
+    <button class="btn btn-danger" id="sel-delete">Удалить</button>`;
+  $('sel-status').onclick=bulkSetStatus;
+  $('sel-tag').onclick=bulkAddTag;
+  $('sel-delete').onclick=bulkDelete;
+}
+function removeSelectBar(){const bar=document.getElementById('select-bar');if(bar)bar.remove();}
+
+/* ---------- Календарь ---------- */
 function renderCalendar(){const filters=[{key:'all',label:'Все'},{key:'today',label:'Сегодня'},{key:'week',label:'Неделя'}];const chips=`<div class="chips">${filters.map(f=>`<button class="chip ${calendarFilter===f.key?'active':''}" data-action="cal-filter" data-filter="${f.key}">${f.label}</button>`).join('')}</div>`;const today=todayISO(),weekEnd=addDaysISO(today,7);let items=db.showings.slice().sort((a,b)=>{const ka=(a.date||'')+' '+(a.time||''),kb=(b.date||'')+' '+(b.time||'');return ka<kb?-1:ka>kb?1:0;});if(calendarFilter==='today')items=items.filter(s=>s.date===today);else if(calendarFilter==='week')items=items.filter(s=>s.date&&s.date>=today&&s.date<=weekEnd);const exportBtn=`<div style="text-align:center;margin-bottom:10px"><button class="btn btn-secondary" data-action="export-ics">📅 Экспорт .ics для календаря</button></div>`;if(!items.length){main.innerHTML=chips+`<div class="empty">Здесь появится календарь показов</div>`+exportBtn;return;}const groups={};items.forEach(s=>{const d=s.date||'Без даты';if(!groups[d])groups[d]=[];groups[d].push(s);});main.innerHTML=chips+exportBtn+Object.keys(groups).sort().map(date=>{const rows=groups[date].map(s=>{const dc=s.done?' showing-done':'';const obj=findById(db.objects,s.objectId);const ml=obj&&obj.address?`https://yandex.ru/maps/?text=${encodeURIComponent(obj.address)}`:'';const res=SHOWING_RESULTS.find(r=>r.value===(s.result||''));return `<div class="card${dc}" data-action="edit-showing" data-id="${esc(s.id)}"><div class="row"><h3>${esc(s.time||'')}${s.duration?' · '+esc(s.duration)+' мин':''}</h3>${s.date?`<span class="badge">${esc(formatDateRu(s.date))}</span>`:''}</div>${s.objectId?`<div class="meta">Объект: ${esc(objectName(s.objectId))}</div>`:''}${s.clientId?`<div class="meta">Клиент: ${esc(clientName(s.clientId))}</div>`:''}${res&&res.value?`<div class="meta">Результат: ${esc(res.label)}</div>`:''}${s.note?`<div class="meta">${esc(s.note)}</div>`:''}<div class="link-row"><button class="link-btn" data-action="toggle-showing-done" data-id="${esc(s.id)}">${s.done?'↩ Вернуть':'✓ Проведён'}</button>${ml?`<a class="link-btn" href="${esc(ml)}" target="_blank" rel="noopener">🗺 Карта</a>`:''}</div></div>`;}).join('');return `<div class="section-title">${date==='Без даты'?'Без даты':esc(formatDateRu(date))}</div>${rows}`;}).join('');}
 
+/* ---------- Сделки ---------- */
 function renderDeals(){if(!db.deals.length){main.innerHTML=`<div class="empty">Здесь появится воронка сделок</div>`;return;}main.innerHTML=`<div class="kanban">`+DEAL_STATUSES.map(st=>{const cols=db.deals.filter(d=>(d.status||'new')===st.key);const cards=cols.map(d=>{const idx=DEAL_STATUSES.findIndex(x=>x.key===st.key);const cp=idx>0,cn=idx<DEAL_STATUSES.length-1;const cl=formatCommissionLine(d);const c=parseCommission(d.commission,d.amount);const adv=parsePrice(d.advance);const rest=c.amount-adv;return `<div class="card" data-action="edit-deal" data-id="${esc(d.id)}"><h3>${esc(d.title||'Сделка')}</h3>${d.amount?`<div class="price">${esc(d.amount)}</div>`:''}${cl?`<div class="meta">${esc(cl)}</div>`:''}${adv>0?`<div class="meta">💵 Аванс: ${adv.toLocaleString('ru-RU')} ₽${rest>0?' · Остаток: '+rest.toLocaleString('ru-RU')+' ₽':''}</div>`:''}${d.clientId?`<div class="meta">${esc(clientName(d.clientId))}</div>`:''}${d.objectId?`<div class="meta">${esc(objectName(d.objectId))}</div>`:''}<div class="deal-move"><button type="button" data-action="deal-prev" data-id="${esc(d.id)}" ${cp?'':'disabled'}>←</button><button type="button" data-action="deal-next" data-id="${esc(d.id)}" ${cn?'':'disabled'}>→</button></div></div>`;}).join('');return `<div class="kanban-col"><h4><span>${st.label}</span><span>${cols.length}</span></h4>${cards||'<div class="meta" style="padding:6px 4px">Пусто</div>'}</div>`;}).join('')+`</div>`;}
 
+/* ---------- Аналитика ---------- */
 function renderAnalyticsTab(){const cc=db.clients.length,sc=db.showings.length,dc=db.deals.length,closed=db.deals.filter(d=>d.status==='closed');const today=todayISO(),pc=Object.keys(photoCache).length;const c1=cc?Math.round(sc/cc*100):0,c2=sc?Math.round(dc/sc*100):0,c3=dc?Math.round(closed.length/dc*100):0;const cb=db.clients.map(c=>parsePrice(c.budget)).filter(x=>x>0);const ab=cb.length?Math.round(cb.reduce((a,b)=>a+b,0)/cb.length):0;const op=db.objects.map(o=>parsePrice(o.price)).filter(x=>x>0);const ap=op.length?Math.round(op.reduce((a,b)=>a+b,0)/op.length):0;const weeks=[];for(let i=5;i>=0;i--){const end=addDaysISO(today,-7*i),start=addDaysISO(end,-6);const cnt=db.showings.filter(s=>s.date&&s.date>=start&&s.date<=end).length;weeks.push({label:'−'+i+'н',cnt});}const mw=Math.max(1,...weeks.map(w=>w.cnt));const inc={};db.deals.forEach(d=>{if(d.status!=='closed')return;const pd=d.payoutDate||(d.createdAt?d.createdAt.slice(0,7):'');if(!pd)return;const m=pd.slice(0,7);const c=parseCommission(d.commission,d.amount);inc[m]=(inc[m]||0)+(c.shareAmount||0);});const monthsHtml=Object.keys(inc).sort().slice(-6).map(m=>`<div class="meta">${esc(m)}: <b>${inc[m].toLocaleString('ru-RU')} ₽</b></div>`).join('')||'<div class="meta">Пока нет закрытых сделок</div>';main.innerHTML=`<div class="more-card"><div class="section-title" style="margin-top:0">Статистика</div><div class="meta">Объектов: ${db.objects.length} (в продаже: ${db.objects.filter(o=>(o.status||'active')==='active').length})</div><div class="meta">Клиентов: ${db.clients.length}</div><div class="meta">Показов: ${db.showings.length} (сегодня: ${db.showings.filter(s=>s.date===today&&!s.done).length})</div><div class="meta">Сделок: ${db.deals.length} (закрыто: ${closed.length})</div><div class="meta">Фото в базе: ${pc}</div></div><div class="more-card"><div class="section-title" style="margin-top:0">Конверсии</div><div class="analytics-grid"><div class="analytics-tile"><div class="value">${c1}%</div><div class="label">Клиенты → показы</div></div><div class="analytics-tile"><div class="value">${c2}%</div><div class="label">Показы → сделки</div></div><div class="analytics-tile"><div class="value">${c3}%</div><div class="label">Сделки → закрыты</div></div><div class="analytics-tile"><div class="value">${ab?Math.round(ab/1000000*10)/10+'M':'—'}</div><div class="label">Средний бюджет</div></div><div class="analytics-tile"><div class="value">${ap?Math.round(ap/1000000*10)/10+'M':'—'}</div><div class="label">Средняя цена</div></div></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Показы по неделям</div><div class="bar-chart">${weeks.map(w=>`<div class="bar" style="height:${(w.cnt/mw*100).toFixed(1)}%"><div class="bar-label">${w.cnt}</div></div>`).join('')}</div><div class="meta" style="margin-top:22px;font-size:11px">${weeks.map(w=>esc(w.label)).join(' · ')}</div></div><div class="more-card"><div class="section-title" style="margin-top:0">Доход по месяцам</div>${monthsHtml}</div>`;}
 
-function renderMore(){const theme=currentTheme();const installBtn=deferredPrompt?`<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`:`<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;const pinSet=!!localStorage.getItem(PIN_KEY);const p=getProfile();const pl=[p.name,p.phone].filter(Boolean).join(' · ')||'не заполнен';const todos=getTodos();const todoHtml=todos.length?todos.map(t=>`<div class="activity-row" style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${t.done?'checked':''} data-action="todo-toggle" data-id="${esc(t.id)}" style="width:18px;height:18px"><span style="${t.done?'text-decoration:line-through;opacity:.5':''};flex:1">${esc(t.text)}${t.date?' · '+esc(formatDateRu(t.date)):''}</span><button class="link-btn small" data-action="todo-delete" data-id="${esc(t.id)}">✕</button></div>`).join(''):'<div class="meta">Задач нет</div>';main.innerHTML=`<div class="more-card"><div class="section-title" style="margin-top:0">Мой профиль</div><div class="meta">${esc(pl)}</div><div class="meta">Доля комиссии: ${p.sharePercent}%</div><div class="more-actions"><button class="btn btn-secondary" data-action="edit-profile">✎ Редактировать профиль</button><button class="btn btn-primary" data-action="share-profile">📇 Поделиться контактом (vCard)</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Задачи</div>${todoHtml}<div class="more-actions"><button class="btn btn-secondary" data-action="todo-add">➕ Добавить задачу</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Внешний вид</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-theme">${themeLabel(theme)}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Безопасность</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-pin">${pinSet?'🔓 Снять PIN':'🔒 Установить PIN'}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Инструменты</div><div class="more-actions"><button class="btn btn-secondary" data-action="open-mortgage">🏦 Ипотечный калькулятор</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Данные</div><div class="meta">Всё хранится только в этом браузере. Делайте резервную копию через экспорт.</div><div class="more-actions">${installBtn}<button class="btn btn-secondary" data-action="more-export">💾 Экспорт всех данных (JSON)</button><button class="btn btn-secondary" data-action="more-export-csv">📊 Экспорт объектов (CSV)</button><button class="btn btn-secondary" data-action="more-export-csv-clients">📊 Экспорт клиентов (CSV)</button><button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button><button class="btn btn-secondary" data-action="more-share">🔗 Поделиться приложением</button><button class="btn btn-secondary" data-action="more-send-selection">📤 Отправить подборку клиенту</button><button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">О приложении</div><div class="meta">Помощник риелтора • PWA • работает офлайн</div></div>`;}
+/* ---------- Ещё ---------- */
+function renderMore(){const theme=currentTheme();const installBtn=deferredPrompt?`<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`:`<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;const pinSet=!!localStorage.getItem(PIN_KEY);const p=getProfile();const pl=[p.name,p.phone].filter(Boolean).join(' · ')||'не заполнен';const todos=getTodos();const today=todayISO();const todoHtml=todos.length?todos.map(t=>{const overdue=!t.done&&t.date&&t.date<today;return `<div class="activity-row" style="${overdue?'border-left:3px solid #D9534F':''};display:flex;align-items:center;gap:8px"><input type="checkbox" ${t.done?'checked':''} data-action="todo-toggle" data-id="${esc(t.id)}" style="width:18px;height:18px"><span style="${t.done?'text-decoration:line-through;opacity:.5':''};flex:1">${overdue?'⚠️ ':''}${esc(t.text)}${t.date?' · '+esc(formatDateRu(t.date)):''}</span><button class="link-btn small" data-action="todo-delete" data-id="${esc(t.id)}">✕</button></div>`;}).join(''):'<div class="meta">Задач нет</div>';main.innerHTML=`<div class="more-card"><div class="section-title" style="margin-top:0">Мой профиль</div><div class="meta">${esc(pl)}</div><div class="meta">Доля комиссии: ${p.sharePercent}%</div><div class="more-actions"><button class="btn btn-secondary" data-action="edit-profile">✎ Редактировать профиль</button><button class="btn btn-primary" data-action="share-profile">📇 Поделиться контактом (vCard)</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Задачи</div>${todoHtml}<div class="more-actions"><button class="btn btn-secondary" data-action="todo-add">➕ Добавить задачу</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Внешний вид</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-theme">${themeLabel(theme)}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Безопасность</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-pin">${pinSet?'🔓 Снять PIN':'🔒 Установить PIN'}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Инструменты</div><div class="more-actions"><button class="btn btn-secondary" data-action="open-mortgage">🏦 Ипотечный калькулятор</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Данные</div><div class="meta">Всё хранится только в этом браузере. Делайте резервную копию через экспорт.</div><div class="more-actions">${installBtn}<button class="btn btn-secondary" data-action="more-export">💾 Экспорт всех данных (JSON)</button><button class="btn btn-secondary" data-action="more-export-csv">📊 Экспорт объектов (CSV)</button><button class="btn btn-secondary" data-action="more-export-csv-clients">📊 Экспорт клиентов (CSV)</button><button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button><button class="btn btn-secondary" data-action="more-share">🔗 Поделиться приложением</button><button class="btn btn-secondary" data-action="more-send-selection">📤 Отправить подборку клиенту</button><button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">О приложении</div><div class="meta">Помощник риелтора • PWA • работает офлайн</div></div>`;}
 
+/* ---------- Формы ---------- */
 function openForm({title:formTitle,fields,values,onSubmit,onDelete,withPhotos=false,customTopHtml=null}){photoDraft=withPhotos?[...((values&&values.photos)||[])]:null;photoOriginal=withPhotos?[...((values&&values.photos)||[])]:null;photoAddedInDraft=[];const hasMetro=fields.some(f=>f.name==='metro');const html=`<h2>${esc(formTitle)}</h2><form id="modal-form">${customTopHtml||''}${withPhotos?`<div class="photos-editor"><label style="display:block;font-size:13px;color:var(--muted);margin-bottom:4px">Фото объекта</label><div class="photo-grid" id="photo-grid"></div><button type="button" class="photo-add-btn" id="photo-add-btn" style="margin-top:8px">📷 Добавить фото</button></div>`:''}${fields.map(f=>{if(f.checklist)return '';const val=values&&values[f.name]!=null?values[f.name]:(f.defaultValue||'');let prefix='';if(f.name==='metro'&&!f.noFinder)prefix=`<button type="button" class="btn btn-secondary" id="metro-find-btn" style="width:100%;margin-bottom:8px">🚇 Найти метро по адресу</button>`;if(f.type==='select')return prefix+`<div class="field"><label>${esc(f.label)}</label><select name="${esc(f.name)}" ${f.required?'required':''}>${(f.options||[]).map(o=>`<option value="${esc(o.value)}" ${String(o.value)===String(val)?'selected':''}>${esc(o.label)}</option>`).join('')}</select></div>`;if(f.type==='textarea')return prefix+`<div class="field"><label>${esc(f.label)}</label><textarea name="${esc(f.name)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${esc(val)}</textarea>${f.voice?'<button type="button" class="voice-btn" data-voice-target="'+esc(f.name)+'">🎤 Голосом</button>':''}</div>`;let hint='';if(f.name==='commission')hint=`<div class="meta" id="commission-hint" style="margin-top:4px"></div>`;return prefix+`<div class="field"><label>${esc(f.label)}</label><input name="${esc(f.name)}" type="${esc(f.type||'text')}" value="${esc(val)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${hint}</div>`;}).join('')}${fields.some(f=>f.checklist)?'<div id="checklist-slot"></div>':''}<div class="modal-actions"><button type="button" class="btn btn-secondary" id="modal-cancel">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>${onDelete?`<div class="modal-actions"><button type="button" class="btn btn-danger" id="modal-delete">Удалить</button></div>`:''}</form>`;modalBox.innerHTML=html;modal.classList.add('open');if(withPhotos)drawPhotoGrid();if(fields.some(f=>f.checklist))drawChecklist(values&&values.checklist);bindVoiceButtons();if(hasMetro&&$('metro-find-btn'))$('metro-find-btn').onclick=findMetroForForm;if($('commission-hint')){const ce=modalBox.querySelector('[name="commission"]');const pe=modalBox.querySelector('[name="price"]')||modalBox.querySelector('[name="amount"]');if(ce)ce.addEventListener('input',updateCommissionHint);if(pe)pe.addEventListener('input',updateCommissionHint);updateCommissionHint();}$('modal-cancel').onclick=()=>{closeModal();};const formEl=$('modal-form');formEl.onsubmit=(e)=>{e.preventDefault();const fd=new FormData(formEl);const data={};fields.forEach(f=>{if(f.checklist){data.checklist=readChecklist();return;}data[f.name]=(fd.get(f.name)||'').toString().trim();});if(withPhotos){data.photos=[...photoDraft];const removed=(photoOriginal||[]).filter(id=>!photoDraft.includes(id));removed.forEach(id=>{delete photoCache[id];idbDeletePhoto(id);});photoDraft=null;photoOriginal=null;photoAddedInDraft=[];}let ok=true;if(onSubmit){const r=onSubmit(data);if(r===false)ok=false;}if(!ok)return;closeModal();saveDB();render();};if(onDelete&&$('modal-delete')){$('modal-delete').onclick=()=>{if(confirm('Удалить запись?')){onDelete();closeModal();saveDB();render();}};}}
 
 function closeModal(){if(photoAddedInDraft&&photoAddedInDraft.length){photoAddedInDraft.forEach(id=>{delete photoCache[id];idbDeletePhoto(id);});}photoAddedInDraft=[];photoDraft=null;photoOriginal=null;modal.classList.remove('open');modalBox.innerHTML='';}
 modal.addEventListener('click',(e)=>{if(e.target===modal)closeModal();});
 
 function drawPhotoGrid(){const grid=$('photo-grid');if(!grid)return;grid.innerHTML=(photoDraft||[]).map((pid,idx)=>{const src=photoCache[pid]||'';return `<div class="photo-item"><img src="${src}" data-action="preview-photo" data-photo-id="${esc(pid)}" data-photo-idx="${idx}"><button type="button" class="photo-remove" data-action="remove-photo" data-photo-id="${esc(pid)}">✕</button></div>`;}).join('');const btn=$('photo-add-btn');if(btn)btn.onclick=()=>$('photo-file').click();}
-
 function readChecklist(){const box=$('checklist-slot');if(!box)return{};const res={};box.querySelectorAll('input[type="checkbox"]').forEach(cb=>{res[cb.dataset.key]=cb.checked;});return res;}
 function drawChecklist(cur){const s=$('checklist-slot');if(!s)return;const items=[{key:'dkp',label:'ДКП подписан'},{key:'egrn',label:'Выписка ЕГРН'},{key:'receipt',label:'Расписка'},{key:'keys',label:'Ключи переданы'}];const c=cur||{};s.innerHTML=`<div class="checklist">${items.map(it=>`<label><input type="checkbox" data-key="${it.key}" ${c[it.key]?'checked':''}> ${it.label}</label>`).join('')}</div>`;}
-
 function bindVoiceButtons(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;modalBox.querySelectorAll('.voice-btn').forEach(btn=>{if(!SR){btn.style.display='none';return;}btn.onclick=()=>{if(activeRecognition){try{activeRecognition.stop();}catch(e){}activeRecognition=null;return;}const target=btn.dataset.voiceTarget;const rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=1;btn.classList.add('recording');btn.textContent='⏹ Остановить';rec.onresult=(e)=>{const text=e.results[0][0].transcript;const field=modalBox.querySelector(`[name="${target}"]`);if(field){field.value=(field.value?field.value+' ':'')+text;}};rec.onend=()=>{btn.classList.remove('recording');btn.textContent='🎤 Голосом';activeRecognition=null;};rec.onerror=()=>{btn.classList.remove('recording');btn.textContent='🎤 Голосом';activeRecognition=null;};try{rec.start();activeRecognition=rec;}catch(e){btn.classList.remove('recording');btn.textContent='🎤 Голосом';activeRecognition=null;}};});}
 
-function openObjectForm(obj){const statusOptions=OBJECT_STATUSES.map(s=>({value:s.key,label:s.label}));const typeOptions=OBJECT_TYPES.map(t=>({value:t.value,label:t.label}));const keysOptions=KEYS_STATUSES.map(k=>({value:k.value,label:k.label}));const colorOptions=OBJECT_COLORS.map(c=>({value:c.value,label:c.label}));openForm({title:obj?'Объект':'Новый объект',withPhotos:true,fields:[{name:'address',label:'Адрес',required:true,placeholder:'Москва, ул. ...'},{name:'price',label:'Цена',required:true,placeholder:'10 000 000 ₽'},{name:'type',label:'Тип',type:'select',options:typeOptions,defaultValue:'flat'},{name:'status',label:'Статус',type:'select',options:statusOptions,defaultValue:'active'},{name:'color',label:'Метка',type:'select',options:colorOptions,defaultValue:''},{name:'district',label:'Район',placeholder:'Южное Тушино'},{name:'rooms',label:'Комнат',type:'number',placeholder:'2'},{name:'area',label:'Площадь, м²',type:'number',placeholder:'54'},{name:'floor',label:'Этаж',type:'number',placeholder:'5'},{name:'floors',label:'Этажность',type:'number',placeholder:'12'},{name:'commission',label:'Комиссия агентства (% или ₽)',placeholder:'5% или 300 000'},{name:'keysStatus',label:'Ключи',type:'select',options:keysOptions,defaultValue:''},{name:'listingUrl',label:'Ссылка на объявление',placeholder:'https://...'},{name:'metro',label:'Метро',placeholder:'Станция'},{name:'metroDistance',label:'До метро, м',type:'number',placeholder:'350'},{name:'metroWalk',label:'Пешком до метро, мин',type:'number',placeholder:'5'},{name:'ownerName',label:'Собственник (имя)',placeholder:'Иван Иванов'},{name:'ownerPhone',label:'Собственник (телефон)',type:'tel',placeholder:'+7 900 000-00-00'},{name:'ownerMax',label:'Собственник (MAX)',placeholder:'max.ru/... или ник'},{name:'ownerTg',label:'Собственник (Telegram)',placeholder:'@nickname или t.me/...'},{name:'note',label:'Заметка',type:'textarea',voice:true}],values:obj||{},onSubmit:(data)=>{if(obj){const op=parsePrice(obj.price),np=parsePrice(data.price);if(np>0&&np!==op){obj.priceHistory=(obj.priceHistory||[]).concat({price:data.price,date:todayISO()});}Object.assign(obj,data);if(obj.status==='sold'&&obj.clientId)ensureDealFromObject(obj);}else{const no={id:uid(),...data,priceHistory:data.price?[{price:data.price,date:todayISO()}]:[],createdAt:todayISO()};db.objects.push(no);if(no.status==='sold'&&no.clientId)ensureDealFromObject(no);}showToast(obj?'Объект обновлён':'Объект добавлен');},onDelete:obj?()=>{(obj.photos||[]).forEach(pid=>idbDeletePhoto(pid));db.objects=db.objects.filter(x=>x.id!==obj.id);showToast('Объект удалён');}:null});}
+/* ---------- Формы сущностей ---------- */
+function openObjectForm(obj){const statusOptions=OBJECT_STATUSES.map(s=>({value:s.key,label:s.label}));const typeOptions=OBJECT_TYPES.map(t=>({value:t.value,label:t.label}));const keysOptions=KEYS_STATUSES.map(k=>({value:k.value,label:k.label}));const colorOptions=OBJECT_COLORS.map(c=>({value:c.value,label:c.label}));openForm({title:obj?'Объект':'Новый объект',withPhotos:true,fields:[{name:'address',label:'Адрес',required:true,placeholder:'Москва, ул. ...'},{name:'price',label:'Цена',required:true,placeholder:'10 000 000 ₽'},{name:'type',label:'Тип',type:'select',options:typeOptions,defaultValue:'flat'},{name:'status',label:'Статус',type:'select',options:statusOptions,defaultValue:'active'},{name:'color',label:'Метка',type:'select',options:colorOptions,defaultValue:''},{name:'district',label:'Район',placeholder:'Южное Тушино'},{name:'rooms',label:'Комнат',type:'number',placeholder:'2'},{name:'area',label:'Площадь, м²',type:'number',placeholder:'54'},{name:'floor',label:'Этаж',type:'number',placeholder:'5'},{name:'floors',label:'Этажность',type:'number',placeholder:'12'},{name:'commission',label:'Комиссия агентства (% или ₽)',placeholder:'5% или 300 000'},{name:'keysStatus',label:'Ключи',type:'select',options:keysOptions,defaultValue:''},{name:'listingUrl',label:'Ссылка на объявление',placeholder:'https://...'},{name:'metro',label:'Метро',placeholder:'Станция'},{name:'metroDistance',label:'До метро, м',type:'number',placeholder:'350'},{name:'metroWalk',label:'Пешком до метро, мин',type:'number',placeholder:'5'},{name:'ownerName',label:'Собственник (имя)',placeholder:'Иван Иванов'},{name:'ownerPhone',label:'Собственник (телефон)',type:'tel',placeholder:'+7 900 000-00-00'},{name:'ownerMax',label:'Собственник (MAX)',placeholder:'max.ru/... или ник'},{name:'ownerTg',label:'Собственник (Telegram)',placeholder:'@nickname или t.me/...'},{name:'tags',label:'Теги (через запятую)',placeholder:'срочно, новостройка'},{name:'note',label:'Заметка',type:'textarea',voice:true}],values:obj?Object.assign({},obj,{tags:tagsToString(obj.tags)}):{},onSubmit:(data)=>{data.tags=parseTags(data.tags);if(obj){const op=parsePrice(obj.price),np=parsePrice(data.price);if(np>0&&np!==op){obj.priceHistory=(obj.priceHistory||[]).concat({price:data.price,date:todayISO()});}Object.assign(obj,data);if(obj.status==='sold'&&obj.clientId)ensureDealFromObject(obj);}else{const no={id:uid(),...data,priceHistory:data.price?[{price:data.price,date:todayISO()}]:[],createdAt:todayISO()};db.objects.push(no);if(no.status==='sold'&&no.clientId)ensureDealFromObject(no);}showToast(obj?'Объект обновлён':'Объект добавлен');},onDelete:obj?()=>{(obj.photos||[]).forEach(pid=>idbDeletePhoto(pid));db.objects=db.objects.filter(x=>x.id!==obj.id);showToast('Объект удалён');}:null});}
 
 function ensureDealFromObject(obj){const ex=db.deals.find(d=>String(d.objectId)===String(obj.id)&&String(d.clientId)===String(obj.clientId));if(ex)return;db.deals.push({id:uid(),title:obj.address,amount:obj.price,commission:obj.commission,clientId:obj.clientId,objectId:obj.id,status:'contract',createdAt:todayISO()});}
 
-function openClientForm(client){const typeOptions=CLIENT_TYPES.map(t=>({value:t.value,label:t.label}));const statusOptions=CLIENT_STATUSES.map(s=>({value:s.key,label:s.label}));const sourceOptions=CLIENT_SOURCES.map(s=>({value:s.value,label:s.label}));const baseFields=[{name:'name',label:'Имя',required:true,placeholder:'Иван Иванов'},{name:'phone',label:'Телефон',required:true,type:'tel',placeholder:'+7 900 000-00-00'},{name:'type',label:'Тип',type:'select',options:typeOptions,defaultValue:'buyer'},{name:'status',label:'Статус',type:'select',options:statusOptions,defaultValue:'new'},{name:'source',label:'Источник',type:'select',options:sourceOptions,defaultValue:''},{name:'budget',label:'Бюджет',placeholder:'до 12 млн'},{name:'vk',label:'ВК (ссылка или ник)',placeholder:'vk.com/id... или nickname'},{name:'max',label:'MAX (ссылка или ник)',placeholder:'max.ru/... или ник'},{name:'tg',label:'Telegram (ссылка или @ник)',placeholder:'@nickname или t.me/...'},{name:'birthday',label:'День рождения',type:'date'},{name:'lastContact',label:'Последний контакт',type:'date',defaultValue:todayISO()},{name:'note',label:'Заметка',type:'textarea',voice:true}];const activityFields=client?[{name:'actType',label:'Новая активность: тип',type:'select',options:[{value:'',label:'— не добавлять —'},...ACTIVITY_TYPES],defaultValue:''},{name:'actText',label:'Описание активности',placeholder:'О чём договорились',voice:true}]:[];openForm({title:client?'Клиент':'Новый клиент',fields:[...baseFields,...activityFields],values:client||{},onSubmit:(data)=>{const actType=data.actType||'';const actText=data.actText||'';delete data.actType;delete data.actText;if(!client&&data.phone){const dup=findDuplicateClient(data.phone,null);if(dup&&!confirm('Уже есть клиент "'+dup.name+'" с таким телефоном. Всё равно сохранить?')){return false;}}const oldStatus=client?(client.status||'new'):'new';if(client)Object.assign(client,data);else db.clients.push({id:uid(),...data,activities:[]});const targetClient=client||db.clients[db.clients.length-1];if(actType&&actText){if(!Array.isArray(targetClient.activities))targetClient.activities=[];targetClient.activities.push({id:uid(),date:todayISO(),type:actType,text:actText});}if(data.status==='deal'&&oldStatus!=='deal'){const existing=db.deals.find(d=>String(d.clientId)===String(targetClient.id));if(!existing){db.deals.push({id:uid(),title:'Сделка: '+(data.name||'клиент'),clientId:targetClient.id,status:'new',createdAt:todayISO()});showToast('Создана сделка');}}},onDelete:client?()=>{db.clients=db.clients.filter(x=>x.id!==client.id);showToast('Клиент удалён');}:null});}
+function openClientForm(client){const typeOptions=CLIENT_TYPES.map(t=>({value:t.value,label:t.label}));const statusOptions=CLIENT_STATUSES.map(s=>({value:s.key,label:s.label}));const sourceOptions=CLIENT_SOURCES.map(s=>({value:s.value,label:s.label}));const baseFields=[{name:'name',label:'Имя',required:true,placeholder:'Иван Иванов'},{name:'phone',label:'Телефон',required:true,type:'tel',placeholder:'+7 900 000-00-00'},{name:'type',label:'Тип',type:'select',options:typeOptions,defaultValue:'buyer'},{name:'status',label:'Статус',type:'select',options:statusOptions,defaultValue:'new'},{name:'source',label:'Источник',type:'select',options:sourceOptions,defaultValue:''},{name:'budget',label:'Бюджет',placeholder:'до 12 млн'},{name:'vk',label:'ВК (ссылка или ник)',placeholder:'vk.com/id... или nickname'},{name:'max',label:'MAX (ссылка или ник)',placeholder:'max.ru/... или ник'},{name:'tg',label:'Telegram (ссылка или @ник)',placeholder:'@nickname или t.me/...'},{name:'birthday',label:'День рождения',type:'date'},{name:'lastContact',label:'Последний контакт',type:'date',defaultValue:todayISO()},{name:'tags',label:'Теги (через запятую)',placeholder:'горячий, инвестор'},{name:'note',label:'Заметка',type:'textarea',voice:true}];const activityFields=client?[{name:'actType',label:'Новая активность: тип',type:'select',options:[{value:'',label:'— не добавлять —'},...ACTIVITY_TYPES],defaultValue:''},{name:'actText',label:'Описание активности',placeholder:'О чём договорились',voice:true}]:[];openForm({title:client?'Клиент':'Новый клиент',fields:[...baseFields,...activityFields],values:client?Object.assign({},client,{tags:tagsToString(client.tags)}):{},onSubmit:(data)=>{data.tags=parseTags(data.tags);const actType=data.actType||'';const actText=data.actText||'';delete data.actType;delete data.actText;if(!client&&data.phone){const dup=findDuplicateClient(data.phone,null);if(dup&&!confirm('Уже есть клиент "'+dup.name+'" с таким телефоном. Всё равно сохранить?')){return false;}}const oldStatus=client?(client.status||'new'):'new';if(client)Object.assign(client,data);else db.clients.push({id:uid(),...data,activities:[]});const targetClient=client||db.clients[db.clients.length-1];if(actType&&actText){if(!Array.isArray(targetClient.activities))targetClient.activities=[];targetClient.activities.push({id:uid(),date:todayISO(),type:actType,text:actText});}if(data.status==='deal'&&oldStatus!=='deal'){const existing=db.deals.find(d=>String(d.clientId)===String(targetClient.id));if(!existing){db.deals.push({id:uid(),title:'Сделка: '+(data.name||'клиент'),clientId:targetClient.id,status:'new',createdAt:todayISO()});showToast('Создана сделка');}}},onDelete:client?()=>{db.clients=db.clients.filter(x=>x.id!==client.id);showToast('Клиент удалён');}:null});}
 
-function openShowingForm(showing){const objectOptions=[{value:'',label:'— не выбран —'}].concat(db.objects.map(o=>({value:o.id,label:o.address})));const clientOptions=[{value:'',label:'— не выбран —'}].concat(db.clients.map(c=>({value:c.id,label:c.name+(c.phone?' · '+c.phone:'')})));openForm({title:showing?'Показ':'Новый показ',fields:[{name:'date',label:'Дата',type:'date',required:true,defaultValue:todayISO()},{name:'time',label:'Время',type:'time',required:true,defaultValue:'12:00'},{name:'duration',label:'Длительность',type:'select',options:SHOWING_DURATIONS,defaultValue:'60'},{name:'objectId',label:'Объект',type:'select',options:objectOptions},{name:'clientId',label:'Клиент',type:'select',options:clientOptions},{name:'result',label:'Результат',type:'select',options:SHOWING_RESULTS,defaultValue:''},{name:'note',label:'Заметка',type:'textarea',voice:true}],values:showing||{},onSubmit:(data)=>{if(showing)Object.assign(showing,data);else db.showings.push({id:uid(),...data});showToast(showing?'Показ обновлён':'Показ добавлен');},onDelete:showing?()=>{db.showings=db.showings.filter(x=>x.id!==showing.id);showToast('Показ удалён');}:null});}
+/* ---------- Конфликты показов ---------- */
+function findShowingConflicts(date,time,excludeId){
+  if(!date||!time)return [];
+  const[h,m]=time.split(':').map(Number);
+  const t1=h*60+m;
+  return db.showings.filter(s=>{
+    if(s.id===excludeId)return false;
+    if(s.date!==date)return false;
+    const[sh,sm]=(s.time||'12:00').split(':').map(Number);
+    const t2=sh*60+sm;
+    return Math.abs(t1-t2)<30;
+  });
+}
+
+function openShowingForm(showing){
+  const objectOptions=[{value:'',label:'— не выбран —'}].concat(db.objects.map(o=>({value:o.id,label:o.address})));
+  const clientOptions=[{value:'',label:'— не выбран —'}].concat(db.clients.map(c=>({value:c.id,label:c.name+(c.phone?' · '+c.phone:'')})));
+  openForm({
+    title:showing?'Показ':'Новый показ',
+    fields:[{name:'date',label:'Дата',type:'date',required:true,defaultValue:todayISO()},{name:'time',label:'Время',type:'time',required:true,defaultValue:'12:00'},{name:'duration',label:'Длительность',type:'select',options:SHOWING_DURATIONS,defaultValue:'60'},{name:'objectId',label:'Объект',type:'select',options:objectOptions},{name:'clientId',label:'Клиент',type:'select',options:clientOptions},{name:'result',label:'Результат',type:'select',options:SHOWING_RESULTS,defaultValue:''},{name:'note',label:'Заметка',type:'textarea',voice:true}],
+    values:showing||{},
+    onSubmit:(data)=>{
+      const conflicts=findShowingConflicts(data.date,data.time,showing?showing.id:null);
+      if(conflicts.length){
+        const lines=conflicts.map(s=>`${s.time} — ${objectName(s.objectId)||'объект'}${s.clientId?' ('+clientName(s.clientId)+')':''}`).join('\n');
+        if(!confirm('Есть ещё показ(ы) в пределах 30 минут:\n'+lines+'\n\nВсё равно сохранить?'))return false;
+      }
+      if(showing)Object.assign(showing,data);else db.showings.push({id:uid(),...data});
+      showToast(showing?'Показ обновлён':'Показ добавлен');
+    },
+    onDelete:showing?()=>{db.showings=db.showings.filter(x=>x.id!==showing.id);showToast('Показ удалён');}:null
+  });
+}
 
 function openDealForm(deal){const objectOptions=[{value:'',label:'— не выбран —'}].concat(db.objects.map(o=>({value:o.id,label:o.address})));const clientOptions=[{value:'',label:'— не выбран —'}].concat(db.clients.map(c=>({value:c.id,label:c.name})));const statusOptions=DEAL_STATUSES.map(s=>({value:s.key,label:s.label}));const templateOptions=DEAL_TEMPLATES.map(t=>({value:t.value,label:t.label}));openForm({title:deal?'Сделка':'Новая сделка',fields:[{name:'title',label:'Название',required:true,placeholder:'Квартира на Тушинской'},{name:'template',label:'Тип',type:'select',options:templateOptions,defaultValue:'sale'},{name:'amount',label:'Сумма',placeholder:'12 000 000 ₽'},{name:'commission',label:'Комиссия агентства (% или ₽)',placeholder:'5% или 600 000'},{name:'advance',label:'Аванс, ₽',type:'number',placeholder:'50 000'},{name:'clientId',label:'Клиент',type:'select',options:clientOptions},{name:'objectId',label:'Объект',type:'select',options:objectOptions},{name:'status',label:'Этап',type:'select',options:statusOptions,defaultValue:'new'},{name:'payoutDate',label:'Дата выплаты',type:'date'},{checklist:true,name:'_checklist'}],values:deal||{},onSubmit:(data)=>{if(deal)Object.assign(deal,data);else db.deals.push({id:uid(),...data});showToast(deal?'Сделка обновлена':'Сделка добавлена');},onDelete:deal?()=>{db.deals=db.deals.filter(x=>x.id!==deal.id);showToast('Сделка удалена');}:null});}
 
+/* ---------- Доп. модалки ---------- */
 function showObjectQR(obj){const text=[obj.address,obj.price,obj.metro?'м. '+obj.metro:'',obj.listingUrl].filter(Boolean).join('\n');const url='https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(text);modalBox.innerHTML=`<h2>QR-код объекта</h2><div class="qr-wrap"><img src="${esc(url)}" alt="QR" width="280" height="280"><div class="meta" style="margin-top:12px">${esc(obj.address)}</div></div><div class="modal-actions"><button type="button" class="btn btn-primary" id="qr-close">Закрыть</button></div>`;modal.classList.add('open');$('qr-close').onclick=closeModal;}
 
 function printObjectCard(obj){const photo=(obj.photos&&obj.photos.length&&photoCache[obj.photos[0]])?photoCache[obj.photos[0]]:'';const c=parseCommission(obj.commission,obj.price);const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(obj.address)}</title><style>body{font-family:Arial;padding:20px;max-width:700px;margin:auto}h1{font-size:22px}.price{font-size:20px;color:#2E7D5B;font-weight:bold;margin-bottom:12px}.row{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0}.label{color:#777}img{max-width:100%;border-radius:8px;margin-bottom:12px}</style></head><body>${photo?`<img src="${photo}">`:''}<h1>${esc(obj.address)}</h1><div class="price">${esc(obj.price)}</div>${obj.district?`<div class="row"><span class="label">Район</span><span>${esc(obj.district)}</span></div>`:''}${obj.rooms?`<div class="row"><span class="label">Комнат</span><span>${esc(obj.rooms)}</span></div>`:''}${obj.area?`<div class="row"><span class="label">Площадь</span><span>${esc(obj.area)} м²</span></div>`:''}${obj.metro?`<div class="row"><span class="label">Метро</span><span>${esc(obj.metro)}${obj.metroWalk?' (~'+esc(obj.metroWalk)+' мин)':''}</span></div>`:''}${c.amount?`<div class="row"><span class="label">Комиссия</span><span>${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽</span></div>`:''}${obj.ownerName?`<div class="row"><span class="label">Собственник</span><span>${esc(obj.ownerName)} ${esc(obj.ownerPhone||'')}</span></div>`:''}${obj.note?`<div style="margin-top:12px;padding:8px;background:#f7f5f0;border-radius:6px;font-size:13px">${esc(obj.note)}</div>`:''}</body></html>`;const w=window.open('','_blank');if(!w){showToast('Разрешите всплывающие окна');return;}w.document.write(html);w.document.close();setTimeout(()=>{try{w.print();}catch(e){}},400);}
@@ -407,48 +738,163 @@ function showObjectShowings(obj){const list=db.showings.filter(s=>String(s.objec
 
 function describeObject(obj){const lines=[];if(obj.type)lines.push(typeOfObject(obj).label);if(obj.rooms)lines.push(obj.rooms+'-комн.');if(obj.area)lines.push(obj.area+' м²');if(obj.floor||obj.floors)lines.push('этаж '+(obj.floor||'?')+'/'+(obj.floors||'?'));if(obj.address)lines.push(obj.address);if(obj.district)lines.push('Район: '+obj.district);if(obj.metro)lines.push('Метро: '+obj.metro+(obj.metroWalk?' (~'+obj.metroWalk+' мин)':''));if(obj.price)lines.push('Цена: '+obj.price);if(obj.note)lines.push(obj.note);const text=lines.filter(Boolean).join('\n');if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>showToast('Текст скопирован в буфер')).catch(()=>showToast('Не удалось скопировать'));}}
 
+/* ---------- Кому подходит / Подходящие объекты ---------- */
+function findMatchingClients(obj){
+  const p=parsePrice(obj.price);
+  if(!p)return [];
+  return db.clients.filter(c=>{
+    if((c.status||'new')==='fail')return false;
+    const b=parsePrice(c.budget);
+    return b>0 && b>=p*0.7 && b<=p*1.3;
+  }).slice(0,20);
+}
+function showMatchingClients(obj){
+  const list=findMatchingClients(obj);
+  const html=list.length?list.map(c=>`<div class="activity-row" data-action="edit-client-from-modal" data-id="${esc(c.id)}" style="cursor:pointer"><b>${esc(c.name)}</b><div class="date">${esc(c.phone||'')}${c.budget?' · Бюджет: '+esc(c.budget):''}${c.status?' · '+esc(statusOfClient(c).label):''}</div></div>`).join(''):'<div class="meta">Подходящих клиентов (по бюджету ±30%) не найдено</div>';
+  modalBox.innerHTML=`<h2>Кому подходит</h2><div class="meta" style="margin-bottom:8px">${esc(obj.address)} — ${esc(obj.price)}</div>${html}<div class="modal-actions"><button type="button" class="btn btn-secondary" id="mc-close">Закрыть</button></div>`;
+  modal.classList.add('open');
+  $('mc-close').onclick=closeModal;
+}
+function findMatchingObjects(client){
+  const b=parsePrice(client.budget);
+  if(!b)return [];
+  return db.objects.filter(o=>{
+    if((o.status||'active')!=='active')return false;
+    const p=parsePrice(o.price);
+    return p>0 && p>=b*0.7 && p<=b*1.3;
+  }).slice(0,20);
+}
+function showMatchingObjects(client){
+  const list=findMatchingObjects(client);
+  const html=list.length?list.map(o=>`<div class="activity-row" data-action="edit-object-from-modal" data-id="${esc(o.id)}" style="cursor:pointer"><b>${esc(o.address)}</b><div class="date">${esc(o.price)}${o.district?' · '+esc(o.district):''}</div></div>`).join(''):'<div class="meta">Подходящих объектов (по бюджету ±30%) не найдено</div>';
+  modalBox.innerHTML=`<h2>Подходящие объекты</h2><div class="meta" style="margin-bottom:8px">${esc(client.name)}${client.budget?' — бюджет '+esc(client.budget):''}</div>${html}<div class="modal-actions"><button type="button" class="btn btn-secondary" id="mo-close">Закрыть</button></div>`;
+  modal.classList.add('open');
+  $('mo-close').onclick=closeModal;
+}
+
+/* ---------- Напоминание клиенту ---------- */
+function remindClient(id){
+  const c=findById(db.clients,id);
+  if(!c)return;
+  const days=prompt('Напомнить через сколько дней?','3');
+  if(days===null)return;
+  const n=parseInt(days,10);
+  if(!n||n<0){showToast('Введите положительное число');return;}
+  const date=addDaysISO(todayISO(),n);
+  const todos=getTodos();
+  todos.push({id:uid(),text:'Позвонить '+c.name+(c.phone?' ('+c.phone+')':''),date,done:false,createdAt:todayISO()});
+  saveTodos(todos);
+  showToast('Напоминание на '+formatDateRu(date));
+  render();
+}
+
+/* ---------- Калькулятор / Поиск / Экспорт ---------- */
 function openMortgageCalc(){modalBox.innerHTML=`<h2>Ипотечный калькулятор</h2><form id="mort-form"><div class="field"><label>Стоимость, ₽</label><input name="price" type="number" value="12000000"></div><div class="field"><label>Первый взнос, %</label><input name="down" type="number" value="20"></div><div class="field"><label>Ставка, % годовых</label><input name="rate" type="number" step="0.01" value="14"></div><div class="field"><label>Срок, лет</label><input name="years" type="number" value="20"></div><div id="mort-result" style="margin-top:12px;padding:12px;background:var(--input-bg);border-radius:12px;text-align:center"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="mort-close">Закрыть</button><button type="submit" class="btn btn-primary">Посчитать</button></div></form>`;modal.classList.add('open');$('mort-close').onclick=closeModal;const calc=()=>{const f=$('mort-form');const price=parseFloat(f.price.value)||0;const down=parseFloat(f.down.value)||0;const rate=(parseFloat(f.rate.value)||0)/100/12;const years=parseFloat(f.years.value)||0;const n=years*12;const principal=price*(1-down/100);if(!principal||!n||!rate){$('mort-result').innerHTML='<div class="meta">Заполните поля</div>';return;}const payment=principal*rate/(1-Math.pow(1+rate,-n));$('mort-result').innerHTML=`<div style="font-size:20px;font-weight:800;color:var(--green)">${Math.round(payment).toLocaleString('ru-RU')} ₽/мес</div><div class="meta">Кредит: ${Math.round(principal).toLocaleString('ru-RU')} ₽</div><div class="meta">Переплата: ${Math.round(payment*n-principal).toLocaleString('ru-RU')} ₽</div>`;};$('mort-form').onsubmit=(e)=>{e.preventDefault();calc();};calc();}
 
-function openQuickSearch(){modalBox.innerHTML=`<h2>Поиск по всему</h2><div class="field"><input id="qs-input" type="search" placeholder="Имя, адрес, телефон, метро..." autofocus></div><div id="qs-results" style="max-height:50vh;overflow:auto"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="qs-close">Закрыть</button></div>`;modal.classList.add('open');$('qs-close').onclick=closeModal;const render=()=>{const q=$('qs-input').value.trim().toLowerCase(),qd=digitsOnly(q);const out=[];if(q){db.clients.forEach(c=>{if((c.name||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(c.phone).includes(qd))){out.push({icon:'👤',label:c.name,sub:c.phone,action:'edit-client',id:c.id});}});db.objects.forEach(o=>{if((o.address||'').toLowerCase().includes(q)||(o.district||'').toLowerCase().includes(q)||(o.metro||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(o.ownerPhone).includes(qd))){out.push({icon:'🏠',label:o.address,sub:o.price,action:'edit-object',id:o.id});}});db.deals.forEach(d=>{if((d.title||'').toLowerCase().includes(q)){out.push({icon:'💰',label:d.title,sub:d.amount,action:'edit-deal',id:d.id});}});}$('qs-results').innerHTML=out.length?out.slice(0,30).map(x=>`<div class="activity-row" data-action="${x.action}" data-id="${esc(x.id)}" style="cursor:pointer"><b>${x.icon} ${esc(x.label)}</b><div class="date">${esc(x.sub||'')}</div></div>`).join(''):'<div class="meta" style="padding:16px 0;text-align:center">'+(q?'Ничего не найдено':'Введите запрос')+'</div>';};$('qs-input').addEventListener('input',render);render();setTimeout(()=>{try{$('qs-input').focus();}catch(e){}},50);}
+function openQuickSearch(){modalBox.innerHTML=`<h2>Поиск по всему</h2><div class="field"><input id="qs-input" type="search" placeholder="Имя, адрес, телефон, метро, тег..." autofocus></div><div id="qs-results" style="max-height:50vh;overflow:auto"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="qs-close">Закрыть</button></div>`;modal.classList.add('open');$('qs-close').onclick=closeModal;const render=()=>{const q=$('qs-input').value.trim().toLowerCase(),qd=digitsOnly(q);const out=[];if(q){db.clients.forEach(c=>{if((c.name||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(c.phone).includes(qd))||(c.tags||[]).some(t=>t.includes(q))){out.push({icon:'👤',label:c.name,sub:c.phone,action:'edit-client',id:c.id});}});db.objects.forEach(o=>{if((o.address||'').toLowerCase().includes(q)||(o.district||'').toLowerCase().includes(q)||(o.metro||'').toLowerCase().includes(q)||(qd.length>=3&&digitsOnly(o.ownerPhone).includes(qd))||(o.tags||[]).some(t=>t.includes(q))){out.push({icon:'🏠',label:o.address,sub:o.price,action:'edit-object',id:o.id});}});db.deals.forEach(d=>{if((d.title||'').toLowerCase().includes(q)){out.push({icon:'💰',label:d.title,sub:d.amount,action:'edit-deal',id:d.id});}});}$('qs-results').innerHTML=out.length?out.slice(0,30).map(x=>`<div class="activity-row" data-action="${x.action}" data-id="${esc(x.id)}" style="cursor:pointer"><b>${x.icon} ${esc(x.label)}</b><div class="date">${esc(x.sub||'')}</div></div>`).join(''):'<div class="meta" style="padding:16px 0;text-align:center">'+(q?'Ничего не найдено':'Введите запрос')+'</div>';};$('qs-input').addEventListener('input',render);render();setTimeout(()=>{try{$('qs-input').focus();}catch(e){}},50);}
 
 function exportICS(){const pad=n=>String(n).padStart(2,'0');const dtg=(iso,time)=>{const[y,m,d]=iso.split('-').map(Number);const[hh,mm]=(time||'12:00').split(':').map(Number);const dt=new Date(Date.UTC(y,m-1,d,hh,mm));return dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+'T'+pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+'00Z';};const events=db.showings.filter(s=>s.date).map(s=>{const start=dtg(s.date,s.time);const dur=parseInt(s.duration||'60',10);const[y,m,d]=s.date.split('-').map(Number);const[hh,mm]=(s.time||'12:00').split(':').map(Number);const endDt=new Date(Date.UTC(y,m-1,d,hh,mm+dur));const end=endDt.getUTCFullYear()+pad(endDt.getUTCMonth()+1)+pad(endDt.getUTCDate())+'T'+pad(endDt.getUTCHours())+pad(endDt.getUTCMinutes())+'00Z';const obj=findById(db.objects,s.objectId),cl=findById(db.clients,s.clientId);const summary=(obj?obj.address:'Показ')+(cl?' — '+cl.name:'');const desc=[obj&&obj.address,obj&&obj.price,cl&&cl.name,cl&&cl.phone,s.note].filter(Boolean).join('\\n');return `BEGIN:VEVENT\r\nUID:${uid()}\r\nDTSTAMP:${start}\r\nDTSTART:${start}\r\nDTEND:${end}\r\nSUMMARY:${summary.replace(/\n/g,' ')}\r\nDESCRIPTION:${desc}\r\nEND:VEVENT`;}).join('\r\n');const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HelperRieltor//RU\r\nCALSCALE:GREGORIAN\r\n${events}\r\nEND:VCALENDAR`;const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='showings-'+todayISO()+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Файл календаря сохранён');}
 
 function importClientsCSV(){$('csv-file').click();}
-
-async function importContactsFromPhone(){if('contacts' in navigator&&'ContactsManager' in window){try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});if(!contacts||!contacts.length){showToast('Контакты не выбраны');return;}let added=0,skipped=0;contacts.forEach(c=>{const name=(c.name&&c.name[0])||'Без имени';const phone=(c.tel&&c.tel[0])||'';const digits=digitsOnly(phone);if(!digits){skipped++;return;}if(db.clients.some(cl=>digitsOnly(cl.phone)===digits)){skipped++;return;}db.clients.push({id:uid(),name,phone,type:'buyer',status:'new',source:'',birthday:'',lastContact:todayISO(),activities:[]});added++;});saveDB();render();showToast('Добавлено: '+added+', пропущено: '+skipped);return;}catch(e){showToast('Доступ отклонён');return;}}$('vcf-file').click();}
-
+async function importContactsFromPhone(){if('contacts' in navigator&&'ContactsManager' in window){try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});if(!contacts||!contacts.length){showToast('Контакты не выбраны');return;}let added=0,skipped=0;contacts.forEach(c=>{const name=(c.name&&c.name[0])||'Без имени';const phone=(c.tel&&c.tel[0])||'';const digits=digitsOnly(phone);if(!digits){skipped++;return;}if(db.clients.some(cl=>digitsOnly(cl.phone)===digits)){skipped++;return;}db.clients.push({id:uid(),name,phone,type:'buyer',status:'new',source:'',birthday:'',lastContact:todayISO(),activities:[],tags:[]});added++;});saveDB();render();showToast('Добавлено: '+added+', пропущено: '+skipped);return;}catch(e){showToast('Доступ отклонён');return;}}$('vcf-file').click();}
 function parseVCF(text){const cards=text.split(/END:VCARD/i);const out=[];cards.forEach(card=>{if(!/BEGIN:VCARD/i.test(card))return;let name='',phone='';card.split(/\r?\n/).forEach(line=>{if(/^FN[;:]/i.test(line))name=line.split(':').slice(1).join(':').trim();else if(/^TEL[;:]/i.test(line)&&!phone)phone=line.split(':').slice(1).join(':').trim();});if(name||phone)out.push({name:name||'Без имени',phone});});return out;}
 
 function openProfileForm(){const p=getProfile();avatarDraftId=p.photoId||null;const photo=avatarDraftId&&photoCache[avatarDraftId]?photoCache[avatarDraftId]:'';const photoBlock=`<div style="text-align:center;margin-bottom:14px">${photo?`<img src="${photo}" class="avatar" id="avatar-preview">`:`<div class="avatar" id="avatar-preview">👤</div>`}<div style="margin-top:8px;display:flex;gap:8px;justify-content:center"><button type="button" class="btn btn-secondary" id="avatar-change-btn" style="padding:8px 12px;font-size:13px">📷 ${photo?'Заменить':'Добавить'} фото</button>${photo?`<button type="button" class="btn btn-secondary" id="avatar-remove-btn" style="padding:8px 12px;font-size:13px">✕ Удалить</button>`:''}</div></div>`;openForm({title:'Мой профиль',customTopHtml:photoBlock,fields:[{name:'name',label:'Имя',placeholder:'Андрей Красильников'},{name:'title',label:'Должность',placeholder:'Риелтор'},{name:'company',label:'Компания',placeholder:'Агентство недвижимости'},{name:'phone',label:'Телефон',type:'tel',placeholder:'+7 900 000-00-00'},{name:'email',label:'E-mail',type:'email',placeholder:'name@mail.ru'},{name:'vk',label:'ВК',placeholder:'vk.com/id... или ник'},{name:'tg',label:'Telegram',placeholder:'@nickname или t.me/...'},{name:'max',label:'MAX',placeholder:'max.ru/... или ник'},{name:'office',label:'Адрес офиса',placeholder:'Москва, ул. ...'},{name:'sharePercent',label:'Моя доля от комиссии, %',type:'number',defaultValue:45},{name:'city',label:'Город (для поиска метро)',defaultValue:'Москва'}],values:p,onSubmit:(data)=>{data.sharePercent=parseInt(digitsOnly(data.sharePercent)||'45',10)||45;data.photoId=avatarDraftId||p.photoId||'';saveProfile(Object.assign({},p,data));updateHeaderAvatar();showToast('Профиль сохранён');}});setTimeout(()=>{const ch=$('avatar-change-btn');if(ch)ch.onclick=()=>$('avatar-file').click();const rm=$('avatar-remove-btn');if(rm)rm.onclick=()=>{const pr=getProfile();if(pr.photoId){delete photoCache[pr.photoId];idbDeletePhoto(pr.photoId);pr.photoId='';saveProfile(pr);}avatarDraftId=null;const prev=$('avatar-preview');if(prev)prev.outerHTML='<div class="avatar" id="avatar-preview">👤</div>';updateHeaderAvatar();showToast('Фото удалено');};},30);}
 
 function openAddTodo(){modalBox.innerHTML=`<h2>Новая задача</h2><form id="todo-form"><div class="field"><label>Задача</label><input name="text" required placeholder="Позвонить Ивану"></div><div class="field"><label>На дату (необязательно)</label><input name="date" type="date"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="todo-cancel">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div></form>`;modal.classList.add('open');$('todo-cancel').onclick=closeModal;$('todo-form').onsubmit=(e)=>{e.preventDefault();const f=e.target;const todos=getTodos();todos.push({id:uid(),text:f.text.value.trim(),date:f.date.value,done:false,createdAt:todayISO()});saveTodos(todos);closeModal();render();showToast('Задача добавлена');};}
 
+/* ---------- Файлы ---------- */
 $('avatar-file').addEventListener('change',async(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const dataUrl=await compressImage(f,400,0.75);const pid=uid();photoCache[pid]=dataUrl;await idbPutPhoto(pid,dataUrl);const p=getProfile();if(p.photoId&&p.photoId!==pid){delete photoCache[p.photoId];idbDeletePhoto(p.photoId);}p.photoId=pid;saveProfile(p);avatarDraftId=pid;const prev=$('avatar-preview');if(prev){if(prev.tagName==='IMG')prev.src=dataUrl;else prev.outerHTML=`<img src="${dataUrl}" class="avatar" id="avatar-preview" alt="">`;}updateHeaderAvatar();showToast('Фото профиля сохранено');}catch(err){showToast('Ошибка обработки фото');}e.target.value='';});
 
-$('csv-file').addEventListener('change',(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const text=String(reader.result||'').replace(/^\ufeff/,'');const lines=text.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2){showToast('Файл пустой');return;}const parse=(line)=>{const res=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if((ch===';'||ch===',')&&!q){res.push(cur);cur='';}else cur+=ch;}res.push(cur);return res.map(x=>x.trim());};const header=parse(lines[0]).map(h=>h.toLowerCase());const iName=header.findIndex(h=>h.includes('имя')||h.includes('name'));const iPhone=header.findIndex(h=>h.includes('телефон')||h.includes('phone')||h.includes('тел'));if(iPhone===-1){showToast('Нет колонки «Телефон»');return;}let added=0,skipped=0;lines.slice(1).forEach(l=>{const cols=parse(l);const phone=cols[iPhone]||'';const name=iName>=0?(cols[iName]||''):'Без имени';const digits=digitsOnly(phone);if(!digits||db.clients.some(c=>digitsOnly(c.phone)===digits)){skipped++;return;}db.clients.push({id:uid(),name:name||'Без имени',phone,type:'buyer',status:'new',source:'',birthday:'',lastContact:todayISO(),activities:[]});added++;});saveDB();render();showToast('Импортировано: '+added+', пропущено: '+skipped);};reader.readAsText(file);e.target.value='';});
+$('csv-file').addEventListener('change',(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const text=String(reader.result||'').replace(/^\ufeff/,'');const lines=text.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2){showToast('Файл пустой');return;}const parse=(line)=>{const res=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if((ch===';'||ch===',')&&!q){res.push(cur);cur='';}else cur+=ch;}res.push(cur);return res.map(x=>x.trim());};const header=parse(lines[0]).map(h=>h.toLowerCase());const iName=header.findIndex(h=>h.includes('имя')||h.includes('name'));const iPhone=header.findIndex(h=>h.includes('телефон')||h.includes('phone')||h.includes('тел'));if(iPhone===-1){showToast('Нет колонки «Телефон»');return;}let added=0,skipped=0;lines.slice(1).forEach(l=>{const cols=parse(l);const phone=cols[iPhone]||'';const name=iName>=0?(cols[iName]||''):'Без имени';const digits=digitsOnly(phone);if(!digits||db.clients.some(c=>digitsOnly(c.phone)===digits)){skipped++;return;}db.clients.push({id:uid(),name:name||'Без имени',phone,type:'buyer',status:'new',source:'',birthday:'',lastContact:todayISO(),activities:[],tags:[]});added++;});saveDB();render();showToast('Импортировано: '+added+', пропущено: '+skipped);};reader.readAsText(file);e.target.value='';});
 
-$('vcf-file').addEventListener('change',(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const contacts=parseVCF(reader.result||'');let added=0,skipped=0;contacts.forEach(c=>{const digits=digitsOnly(c.phone);if(!digits||db.clients.some(cl=>digitsOnly(cl.phone)===digits)){skipped++;return;}db.clients.push({id:uid(),name:c.name,phone:c.phone,type:'buyer',status:'new',source:'',birthday:'',lastContact:todayISO(),activities:[]});added++;});saveDB();render();showToast('Импортировано: '+added+', пропущено: '+skipped);};reader.readAsText(file);e.target.value='';});
+$('vcf-file').addEventListener('change',(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const contacts=parseVCF(reader.result||'');let added=0,skipped=0;contacts.forEach(c=>{const digits=digitsOnly(c.phone);if(!digits||db.clients.some(cl=>digitsOnly(cl.phone)===digits)){skipped++;return;}db.clients.push({id:uid(),name:c.name,phone:c.phone,type:'buyer',status:'new',source:'',birthday:'',lastContact:todayISO(),activities:[],tags:[]});added++;});saveDB();render();showToast('Импортировано: '+added+', пропущено: '+skipped);};reader.readAsText(file);e.target.value='';});
 
-main.addEventListener('click',(e)=>{const linkEl=e.target.closest('a.link-btn[data-link-channel]');if(linkEl){const ch=linkEl.dataset.linkChannel,sc=linkEl.dataset.linkScope,id=linkEl.dataset.linkId,href=linkEl.getAttribute('href')||'';attemptOpenChannel(e,href,ch,sc,id,()=>render());return;}if(e.target.closest('a'))return;const el=e.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,id=el.dataset.id;if(action==='view-object-photos'){const obj=findById(db.objects,id);if(obj&&obj.photos&&obj.photos.length)openLightbox(obj.photos.slice(),0);return;}if(action==='edit-object')openObjectForm(findById(db.objects,id));else if(action==='edit-client')openClientForm(findById(db.clients,id));else if(action==='edit-showing')openShowingForm(findById(db.showings,id));else if(action==='edit-deal')openDealForm(findById(db.deals,id));else if(action==='obj-filter'){objectFilter=el.dataset.filter||'all';render();}else if(action==='client-filter'){clientFilter=el.dataset.filter||'all';render();}else if(action==='cal-filter'){calendarFilter=el.dataset.filter||'all';render();}else if(action==='copy-phone'){const phone=el.dataset.phone||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(phone).then(()=>showToast('Телефон скопирован')).catch(()=>showToast('Не удалось'));}else{const ta=document.createElement('textarea');ta.value=phone;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('Телефон скопирован');}catch(err){showToast('Не удалось');}ta.remove();}}else if(action==='toggle-showing-done'){const s=findById(db.showings,id);if(s){s.done=!s.done;saveDB();render();showToast(s.done?'Показ проведён':'Показ возвращён');}}else if(action==='deal-prev'||action==='deal-next'){const d=findById(db.deals,id);if(!d)return;const idx=DEAL_STATUSES.findIndex(x=>x.key===(d.status||'new'));const ni=action==='deal-next'?Math.min(idx+1,DEAL_STATUSES.length-1):Math.max(idx-1,0);if(ni!==idx){d.status=DEAL_STATUSES[ni].key;saveDB();render();showToast('Этап: '+DEAL_STATUSES[ni].label);}}else if(action==='unhide-links'){const sc=el.dataset.scope,id2=el.dataset.id;unhideLinks(sc,id2);showToast('Скрытые кнопки восстановлены');render();}else if(action==='toggle-theme'){applyTheme(nextTheme(currentTheme()));render();}else if(action==='toggle-pin'){const pin=localStorage.getItem(PIN_KEY);if(pin){if(confirm('Снять PIN?')){localStorage.removeItem(PIN_KEY);showToast('PIN снят');render();}}else{const np=prompt('Введите новый PIN (4–6 цифр):');if(np&&/^\d{4,6}$/.test(np)){localStorage.setItem(PIN_KEY,np);showToast('PIN установлен');render();}else if(np)showToast('PIN должен быть 4–6 цифр');}}else if(action==='edit-profile')openProfileForm();else if(action==='share-profile'||action==='share-my-contact')shareProfileVCard();else if(action==='import-contacts')importContactsFromPhone();else if(action==='import-csv')importClientsCSV();else if(action==='export-ics')exportICS();else if(action==='open-mortgage')openMortgageCalc();else if(action==='todo-add')openAddTodo();else if(action==='todo-toggle'){const todos=getTodos();const t=todos.find(x=>x.id===id);if(t){t.done=!t.done;saveTodos(todos);render();}}else if(action==='todo-delete'){if(confirm('Удалить задачу?')){const todos=getTodos().filter(x=>x.id!==id);saveTodos(todos);render();}}else if(action==='obj-print'){const obj=findById(db.objects,id);if(obj)printObjectCard(obj);}else if(action==='obj-qr'){const obj=findById(db.objects,id);if(obj)showObjectQR(obj);}else if(action==='obj-similar'){const obj=findById(db.objects,id);if(obj)showSimilar(obj);}else if(action==='obj-showings'){const obj=findById(db.objects,id);if(obj)showObjectShowings(obj);}else if(action==='obj-describe'){const obj=findById(db.objects,id);if(obj)describeObject(obj);}else if(action==='edit-object-from-modal'){closeModal();setTimeout(()=>openObjectForm(findById(db.objects,id)),50);}else if(action==='edit-client-from-modal'){closeModal();setTimeout(()=>openClientForm(findById(db.clients,id)),50);}else if(action==='more-export')exportData();else if(action==='more-export-csv')exportObjectsCSV();else if(action==='more-export-csv-clients')exportClientsCSV();else if(action==='more-import')$('import-file').click();else if(action==='more-share'){const url=location.href;if(navigator.share)navigator.share({title:'Помощник риелтора',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Ссылка скопирована')).catch(()=>{});}else if(action==='more-clear'){if(confirm('Удалить все данные?')){db={objects:[],clients:[],showings:[],deals:[]};idbClearPhotos();photoCache={};saveDB();render();showToast('Данные очищены');}}else if(action==='more-install'){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;render();});}else alert('Chrome ⋮ → «Установить приложение».');}else if(action==='more-send-selection'){openSendSelectionModal();}});
+$('photo-file').addEventListener('change',async(e)=>{const files=Array.from(e.target.files||[]);if(!files.length)return;showToast('Обработка '+files.length+' фото...');for(const f of files){try{const dataUrl=await compressImage(f);const pid=uid();photoCache[pid]=dataUrl;await idbPutPhoto(pid,dataUrl);photoDraft.push(pid);photoAddedInDraft.push(pid);}catch(err){console.error('photo',err);}}drawPhotoGrid();e.target.value='';});
 
-$('btn-back').addEventListener('click',()=>{activeTab='home';searchQuery='';render();});
+/* ---------- Клики ---------- */
+main.addEventListener('click',(e)=>{
+  if(Date.now()-lastSwipeTime<400)return;
+  const linkEl=e.target.closest('a.link-btn[data-link-channel]');
+  if(linkEl){const ch=linkEl.dataset.linkChannel,sc=linkEl.dataset.linkScope,id=linkEl.dataset.linkId,href=linkEl.getAttribute('href')||'';attemptOpenChannel(e,href,ch,sc,id,()=>render());return;}
+  if(e.target.closest('a'))return;
+  const tagEl=e.target.closest('.tag-badge');
+  if(tagEl){
+    e.stopPropagation();
+    const t=tagEl.dataset.tag||'';
+    if(tagEl.dataset.action==='tag-filter-client'){searchQuery=t;clientFilter='all';activeTab='clients';render();}
+    else if(tagEl.dataset.action==='tag-filter-obj'){searchQuery=t;objectFilter='all';activeTab='objects';render();}
+    return;
+  }
+  const el=e.target.closest('[data-action]');
+  if(!el)return;
+  const action=el.dataset.action,id=el.dataset.id;
+  if(action==='view-object-photos'){const obj=findById(db.objects,id);if(obj&&obj.photos&&obj.photos.length)openLightbox(obj.photos.slice(),0);return;}
+  if(action==='edit-object'){
+    if(selectMode&&selectScope==='objects'){toggleSelect(id);return;}
+    openObjectForm(findById(db.objects,id));return;
+  }
+  if(action==='edit-client'){
+    if(selectMode&&selectScope==='clients'){toggleSelect(id);return;}
+    openClientForm(findById(db.clients,id));return;
+  }
+  if(action==='edit-showing')openShowingForm(findById(db.showings,id));
+  else if(action==='edit-deal')openDealForm(findById(db.deals,id));
+  else if(action==='obj-filter'){objectFilter=el.dataset.filter||'all';render();}
+  else if(action==='client-filter'){clientFilter=el.dataset.filter||'all';render();}
+  else if(action==='cal-filter'){calendarFilter=el.dataset.filter||'all';render();}
+  else if(action==='copy-phone'){const phone=el.dataset.phone||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(phone).then(()=>showToast('Телефон скопирован')).catch(()=>showToast('Не удалось'));}else{const ta=document.createElement('textarea');ta.value=phone;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('Телефон скопирован');}catch(err){showToast('Не удалось');}ta.remove();}}
+  else if(action==='toggle-showing-done'){const s=findById(db.showings,id);if(s){s.done=!s.done;saveDB();render();showToast(s.done?'Показ проведён':'Показ возвращён');}}
+  else if(action==='deal-prev'||action==='deal-next'){const d=findById(db.deals,id);if(!d)return;const idx=DEAL_STATUSES.findIndex(x=>x.key===(d.status||'new'));const ni=action==='deal-next'?Math.min(idx+1,DEAL_STATUSES.length-1):Math.max(idx-1,0);if(ni!==idx){d.status=DEAL_STATUSES[ni].key;saveDB();render();showToast('Этап: '+DEAL_STATUSES[ni].label);}}
+  else if(action==='unhide-links'){const sc=el.dataset.scope,id2=el.dataset.id;unhideLinks(sc,id2);showToast('Скрытые кнопки восстановлены');render();}
+  else if(action==='toggle-theme'){applyTheme(nextTheme(currentTheme()));render();}
+  else if(action==='toggle-pin'){const pin=localStorage.getItem(PIN_KEY);if(pin){if(confirm('Снять PIN?')){localStorage.removeItem(PIN_KEY);showToast('PIN снят');render();}}else{const np=prompt('Введите новый PIN (4–6 цифр):');if(np&&/^\d{4,6}$/.test(np)){localStorage.setItem(PIN_KEY,np);showToast('PIN установлен');render();}else if(np)showToast('PIN должен быть 4–6 цифр');}}
+  else if(action==='edit-profile')openProfileForm();
+  else if(action==='share-profile'||action==='share-my-contact')shareProfileVCard();
+  else if(action==='import-contacts')importContactsFromPhone();
+  else if(action==='import-csv')importClientsCSV();
+  else if(action==='export-ics')exportICS();
+  else if(action==='open-mortgage')openMortgageCalc();
+  else if(action==='todo-add')openAddTodo();
+  else if(action==='todo-toggle'){const todos=getTodos();const t=todos.find(x=>x.id===id);if(t){t.done=!t.done;saveTodos(todos);render();}}
+  else if(action==='todo-delete'){if(confirm('Удалить задачу?')){const todos=getTodos().filter(x=>x.id!==id);saveTodos(todos);render();}}
+  else if(action==='obj-print'){const obj=findById(db.objects,id);if(obj)printObjectCard(obj);}
+  else if(action==='obj-qr'){const obj=findById(db.objects,id);if(obj)showObjectQR(obj);}
+  else if(action==='obj-similar'){const obj=findById(db.objects,id);if(obj)showSimilar(obj);}
+  else if(action==='obj-showings'){const obj=findById(db.objects,id);if(obj)showObjectShowings(obj);}
+  else if(action==='obj-describe'){const obj=findById(db.objects,id);if(obj)describeObject(obj);}
+  else if(action==='obj-matching'){const obj=findById(db.objects,id);if(obj)showMatchingClients(obj);}
+  else if(action==='matching-objects'){const c=findById(db.clients,id);if(c)showMatchingObjects(c);}
+  else if(action==='remind-client'){remindClient(id);}
+  else if(action==='edit-object-from-modal'){closeModal();setTimeout(()=>openObjectForm(findById(db.objects,id)),50);}
+  else if(action==='edit-client-from-modal'){closeModal();setTimeout(()=>openClientForm(findById(db.clients,id)),50);}
+  else if(action==='more-export')exportData();
+  else if(action==='more-export-csv')exportObjectsCSV();
+  else if(action==='more-export-csv-clients')exportClientsCSV();
+  else if(action==='more-import')$('import-file').click();
+  else if(action==='more-share'){const url=location.href;if(navigator.share)navigator.share({title:'Помощник риелтора',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Ссылка скопирована')).catch(()=>{});}
+  else if(action==='more-clear'){if(confirm('Удалить все данные?')){db={objects:[],clients:[],showings:[],deals:[]};idbClearPhotos();photoCache={};saveDB();render();showToast('Данные очищены');}}
+  else if(action==='more-install'){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;render();});}else alert('Chrome ⋮ → «Установить приложение».');}
+  else if(action==='more-send-selection'){openSendSelectionModal();}
+});
+
+$('btn-back').addEventListener('click',()=>{activeTab='home';searchQuery='';selectMode=false;selectScope=null;selectedIds.clear();removeSelectBar();render();});
 $('btn-quick-search').addEventListener('click',openQuickSearch);
 $('btn-profile').addEventListener('click',openProfileForm);
 
+/* ---------- Экспорт/импорт ---------- */
 function exportData(){const payload=JSON.parse(JSON.stringify(db));payload._photos=photoCache;const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='pomoshchnik-rieltora-'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Файл резервной копии сохранён');}
 function csvEscape(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
 function exportCSV(rows,filename){const csv=rows.map(r=>r.map(csvEscape).join(';')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('CSV сохранён');}
-function exportObjectsCSV(){const rows=[['Адрес','Цена','Тип','Статус','Район','Комнат','Площадь','Этаж','Этажность','Комиссия агентства','Комиссия %','Комиссия сумма','Моя доля %','Моя доля сумма','Метро','До метро, м','Пешком, мин','Собственник','Телефон','MAX','Telegram','Ключи','Ссылка','Заметка']];db.objects.forEach(o=>{const c=parseCommission(o.commission,o.price);rows.push([o.address||'',o.price||'',typeOfObject(o).label,statusOfObject(o).label,o.district||'',o.rooms||'',o.area||'',o.floor||'',o.floors||'',o.commission||'',c.percent,c.amount,c.sharePercent,c.shareAmount,o.metro||'',o.metroDistance||'',o.metroWalk||'',o.ownerName||'',o.ownerPhone||'',o.ownerMax||'',o.ownerTg||'',o.keysStatus||'',o.listingUrl||'',o.note||'']);});exportCSV(rows,'objects-'+todayISO()+'.csv');}
-function exportClientsCSV(){const rows=[['Имя','Телефон','Тип','Статус','Источник','Бюджет','ВК','MAX','Telegram','День рождения','Последний контакт','Заметка']];db.clients.forEach(c=>{rows.push([c.name||'',c.phone||'',typeOfClient(c).label,statusOfClient(c).label,sourceOfClient(c).label,c.budget||'',c.vk||'',c.max||'',c.tg||'',c.birthday||'',c.lastContact||'',c.note||'']);});exportCSV(rows,'clients-'+todayISO()+'.csv');}
+function exportObjectsCSV(){const rows=[['Адрес','Цена','Тип','Статус','Район','Комнат','Площадь','Этаж','Этажность','Комиссия агентства','Комиссия %','Комиссия сумма','Моя доля %','Моя доля сумма','Метро','До метро, м','Пешком, мин','Собственник','Телефон','MAX','Telegram','Ключи','Ссылка','Теги','Заметка']];db.objects.forEach(o=>{const c=parseCommission(o.commission,o.price);rows.push([o.address||'',o.price||'',typeOfObject(o).label,statusOfObject(o).label,o.district||'',o.rooms||'',o.area||'',o.floor||'',o.floors||'',o.commission||'',c.percent,c.amount,c.sharePercent,c.shareAmount,o.metro||'',o.metroDistance||'',o.metroWalk||'',o.ownerName||'',o.ownerPhone||'',o.ownerMax||'',o.ownerTg||'',o.keysStatus||'',o.listingUrl||'',(o.tags||[]).join(', '),o.note||'']);});exportCSV(rows,'objects-'+todayISO()+'.csv');}
+function exportClientsCSV(){const rows=[['Имя','Телефон','Тип','Статус','Источник','Бюджет','ВК','MAX','Telegram','День рождения','Последний контакт','Теги','Заметка']];db.clients.forEach(c=>{rows.push([c.name||'',c.phone||'',typeOfClient(c).label,statusOfClient(c).label,sourceOfClient(c).label,c.budget||'',c.vk||'',c.max||'',c.tg||'',c.birthday||'',c.lastContact||'',(c.tags||[]).join(', '),c.note||'']);});exportCSV(rows,'clients-'+todayISO()+'.csv');}
 
 $('import-file').addEventListener('change',(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed||typeof parsed!=='object')throw new Error('bad');db.objects=Array.isArray(parsed.objects)?parsed.objects:[];db.clients=Array.isArray(parsed.clients)?parsed.clients:[];db.showings=Array.isArray(parsed.showings)?parsed.showings:[];db.deals=Array.isArray(parsed.deals)?parsed.deals:[];if(parsed._photos&&typeof parsed._photos==='object'){Object.keys(parsed._photos).forEach(pid=>{photoCache[pid]=parsed._photos[pid];idbPutPhoto(pid,parsed._photos[pid]);});}normalizeArray();saveDB();render();showToast('Данные импортированы');}catch(err){showToast('Файл повреждён');}};reader.readAsText(file);e.target.value='';});
 
 function openSendSelectionModal(){if(!db.clients.length){showToast('Сначала добавьте клиентов');return;}const clientOptions=db.clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('');const objChecks=db.objects.filter(o=>(o.status||'active')==='active').map(o=>`<label style="display:flex;gap:6px;align-items:flex-start;margin-bottom:6px;font-size:14px"><input type="checkbox" value="${esc(o.id)}" data-sel-obj> <span>${esc(o.address)} — ${esc(o.price)}</span></label>`).join('')||'<div class="meta">Нет активных объектов</div>';modalBox.innerHTML=`<h2>Отправить подборку</h2><div class="field"><label>Клиент</label><select id="sel-client">${clientOptions}</select></div><div class="field"><label>Объекты</label><div style="max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--input-bg)">${objChecks}</div></div><div class="modal-actions"><button type="button" class="btn btn-secondary" id="sel-cancel">Отмена</button><button type="button" class="btn btn-primary" id="sel-send">Сформировать</button></div>`;modal.classList.add('open');$('sel-cancel').onclick=closeModal;$('sel-send').onclick=()=>{const cid=$('sel-client').value;const client=findById(db.clients,cid);const objIds=Array.from(modalBox.querySelectorAll('[data-sel-obj]:checked')).map(x=>x.value);if(!objIds.length){showToast('Выберите объекты');return;}const lines=[];lines.push('Здравствуйте'+(client&&client.name?', '+client.name.split(' ')[0]:'')+'!');lines.push('Подборка объектов:');objIds.forEach((oid,i)=>{const o=findById(db.objects,oid);if(!o)return;const tp=typeOfObject(o).label;const extras=[];if(o.district)extras.push(o.district);if(o.rooms)extras.push(o.rooms+' комн.');if(o.area)extras.push(o.area+' м²');if(o.metro)extras.push('м. '+o.metro+(o.metroWalk?' (~'+o.metroWalk+' мин)':''));lines.push(`${i+1}. ${o.address} — ${o.price}${extras.length?' ('+extras.join(', ')+')':''} · ${tp}`);if(o.listingUrl)lines.push('   '+o.listingUrl);});const text=lines.join('\n');if(navigator.share)navigator.share({title:'Подборка',text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>showToast('Текст скопирован')).catch(()=>{});closeModal();};}
 
-$('photo-file').addEventListener('change',async(e)=>{const files=Array.from(e.target.files||[]);if(!files.length)return;showToast('Обработка '+files.length+' фото...');for(const f of files){try{const dataUrl=await compressImage(f);const pid=uid();photoCache[pid]=dataUrl;await idbPutPhoto(pid,dataUrl);photoDraft.push(pid);photoAddedInDraft.push(pid);}catch(err){console.error('photo',err);}}drawPhotoGrid();e.target.value='';});
-
+/* ---------- Лайтбокс ---------- */
 modalBox.addEventListener('click',(e)=>{const el=e.target.closest('[data-action]');if(!el)return;if(el.dataset.action==='remove-photo'){const pid=el.dataset.photoId;photoDraft=photoDraft.filter(x=>x!==pid);if(photoAddedInDraft.includes(pid)){delete photoCache[pid];idbDeletePhoto(pid);photoAddedInDraft=photoAddedInDraft.filter(x=>x!==pid);}drawPhotoGrid();}else if(el.dataset.action==='preview-photo'){const pid=el.dataset.photoId;if(photoCache[pid])openLightbox([pid],0);}});
-
 function openLightbox(list,idx){lbList=list;lbIndex=idx;showLbIndex();lightbox.classList.add('open');}
 function showLbIndex(){const pid=lbList[lbIndex];lbImg.src=photoCache[pid]||'';lbCounter.textContent=(lbIndex+1)+' / '+lbList.length;}
 $('lb-close').onclick=()=>lightbox.classList.remove('open');
@@ -456,15 +902,82 @@ $('lb-prev').onclick=()=>{lbIndex=(lbIndex-1+lbList.length)%lbList.length;showLb
 $('lb-next').onclick=()=>{lbIndex=(lbIndex+1)%lbList.length;showLbIndex();};
 lightbox.addEventListener('click',(e)=>{if(e.target===lightbox)lightbox.classList.remove('open');});
 
-function checkReminders(){const today=todayISO(),tmr=addDaysISO(today,1);const list=db.showings.filter(s=>!s.done&&(s.date===today||s.date===tmr));const bdays=db.clients.filter(c=>c.birthday&&c.birthday.slice(5)===today.slice(5));if(!list.length&&!bdays.length)return;const text=[];list.forEach(s=>{const o=objectName(s.objectId),c=clientName(s.clientId);text.push(`${formatDateRu(s.date)} ${s.time} — ${o||'объект'}${c?' ('+c+')':''}`);});bdays.forEach(c=>text.push('🎂 '+c.name));if('Notification' in window&&Notification.permission==='granted'){new Notification('Напоминания',{body:text.join('\n')});}else if('Notification' in window&&Notification.permission!=='denied'){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('Напоминания',{body:text.join('\n')});});}showToast('Напоминаний: '+(list.length+bdays.length));}
-
+/* ---------- Напоминания / автобэкап ---------- */
+function checkReminders(){const today=todayISO(),tmr=addDaysISO(today,1);const list=db.showings.filter(s=>!s.done&&(s.date===today||s.date===tmr));const bdays=db.clients.filter(c=>c.birthday&&c.birthday.slice(5)===today.slice(5));const overdue=getTodos().filter(t=>!t.done&&t.date&&t.date<today);if(!list.length&&!bdays.length&&!overdue.length)return;const text=[];list.forEach(s=>{const o=objectName(s.objectId),c=clientName(s.clientId);text.push(`${formatDateRu(s.date)} ${s.time} — ${o||'объект'}${c?' ('+c+')':''}`);});bdays.forEach(c=>text.push('🎂 '+c.name));overdue.forEach(t=>text.push('⚠️ '+t.text));if('Notification' in window&&Notification.permission==='granted'){new Notification('Напоминания',{body:text.join('\n')});}else if('Notification' in window&&Notification.permission!=='denied'){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('Напоминания',{body:text.join('\n')});});}showToast('Напоминаний: '+(list.length+bdays.length+overdue.length));}
 function autoBackupCheck(){const last=localStorage.getItem(LAST_BACKUP_KEY),today=todayISO();if(last===today)return;if(db.objects.length||db.clients.length||db.showings.length||db.deals.length){localStorage.setItem(LAST_BACKUP_KEY,today);try{const s=JSON.parse(JSON.stringify(db));s._photos=photoCache;localStorage.setItem(STORAGE_KEY+'_auto_backup_'+today,JSON.stringify(s));}catch(e){}}}
 
+/* ---------- Жесты ---------- */
+// Edge-swipe назад
+let edgeStartX=0,edgeStartY=0,edgeTracking=false;
+document.addEventListener('touchstart',(e)=>{
+  if(e.touches.length!==1)return;
+  const t=e.touches[0];
+  if(t.clientX<30&&activeTab!=='home'&&!selectMode){
+    edgeStartX=t.clientX;edgeStartY=t.clientY;edgeTracking=true;
+  }
+},{passive:true});
+document.addEventListener('touchmove',(e)=>{
+  if(!edgeTracking)return;
+  const t=e.touches[0];
+  const dx=t.clientX-edgeStartX,dy=Math.abs(t.clientY-edgeStartY);
+  if(dx>80&&Math.abs(dx)>dy*1.5){
+    edgeTracking=false;
+    activeTab='home';searchQuery='';removeSelectBar();render();
+  }
+},{passive:true});
+document.addEventListener('touchend',()=>{edgeTracking=false;},{passive:true});
+
+// Pull-to-refresh на главной
+let ptrStartY=0,ptrTracking=false;
+document.addEventListener('touchstart',(e)=>{
+  if(activeTab!=='home'||window.scrollY>0||e.touches.length!==1)return;
+  ptrStartY=e.touches[0].clientY;ptrTracking=true;
+},{passive:true});
+document.addEventListener('touchmove',(e)=>{
+  if(!ptrTracking)return;
+  const dy=e.touches[0].clientY-ptrStartY;
+  if(dy>90){
+    ptrTracking=false;
+    render();
+    showToast('Обновлено');
+  }
+},{passive:true});
+document.addEventListener('touchend',()=>{ptrTracking=false;},{passive:true});
+
+// Свайп по карточке клиента/объекта — звонок
+let cardSwipe=null;
+main.addEventListener('touchstart',(e)=>{
+  if(selectMode)return;
+  if(activeTab!=='clients'&&activeTab!=='objects')return;
+  if(e.touches.length!==1)return;
+  const card=e.target.closest('.card');
+  if(!card)return;
+  const action=card.dataset.action;
+  if(action!=='edit-client'&&action!=='edit-object')return;
+  cardSwipe={id:card.dataset.id,scope:action==='edit-client'?'c':'o',startX:e.touches[0].clientX,startY:e.touches[0].clientY,moved:false};
+},{passive:true});
+main.addEventListener('touchmove',(e)=>{
+  if(!cardSwipe)return;
+  const dx=e.touches[0].clientX-cardSwipe.startX;
+  const dy=Math.abs(e.touches[0].clientY-cardSwipe.startY);
+  if(Math.abs(dx)>10&&Math.abs(dx)>dy*1.5)cardSwipe.moved=true;
+  if(dx<-80&&cardSwipe.moved){
+    const {id,scope}=cardSwipe;
+    const c=scope==='c'?findById(db.clients,id):findById(db.objects,id);
+    const phone=scope==='c'?(c&&c.phone):(c&&c.ownerPhone);
+    if(phone){const href=telHref(phone);if(href){lastSwipeTime=Date.now();window.location.href=href;}}
+    cardSwipe=null;
+  }
+},{passive:true});
+main.addEventListener('touchend',()=>{cardSwipe=null;},{passive:true});
+
+/* ---------- PWA ---------- */
 window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;if(activeTab==='more')renderMore();});
 if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js');reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){showToast('Доступно обновление — перезагрузите');}});});}catch(e){}});}
 if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(currentTheme()==='auto')applyTheme('auto');});}
 
-async function bootAfterPin(){applyTheme(currentTheme());loadDB();normalizeArray();try{mediaDB=await openMediaDB();const photos=await idbGetAllPhotos();photos.forEach(p=>{photoCache[p.id]=p.dataUrl;});}catch(e){console.warn(e);}render();setTimeout(()=>{checkReminders();autoBackupCheck();},600);}
+/* ---------- Старт ---------- */
+async function bootAfterPin(){applyTheme(currentTheme());loadSortPrefs();loadDB();normalizeArray();try{mediaDB=await openMediaDB();const photos=await idbGetAllPhotos();photos.forEach(p=>{photoCache[p.id]=p.dataUrl;});}catch(e){console.warn(e);}render();setTimeout(()=>{checkReminders();autoBackupCheck();},600);}
 function startApp(){const pin=localStorage.getItem(PIN_KEY);if(pin){checkPinGate();}else{bootAfterPin();}}
 startApp();
 </script>

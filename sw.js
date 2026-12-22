@@ -1,4 +1,4 @@
-const CACHE = 'realtor-crm-v20';
+const CACHE = 'realtor-crm-v21';
 const ASSETS = ['./', './index.html', './manifest.json', './icon2.svg'];
 
 self.addEventListener('install', (event) => {

@@ -33,13 +33,13 @@ header{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 16px 8
 header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 header .hint{font-size:12px;color:var(--muted);text-align:right}
 main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav-bg);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.nav-btn{position:relative;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;font-weight:600;border-radius:14px;font-family:inherit}
-.nav-ico{display:flex;align-items:center;justify-content:center;min-width:48px;height:28px;border-radius:999px;font-size:20px;font-weight:800}
-.nav-ico svg{width:22px;height:22px;display:block;fill:currentColor}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav-bg);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+.nav-btn{position:relative;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:10px;font-weight:600;border-radius:14px;font-family:inherit}
+.nav-ico{display:flex;align-items:center;justify-content:center;min-width:40px;height:26px;border-radius:999px;font-size:18px;font-weight:800}
+.nav-ico svg{width:20px;height:20px;display:block;fill:currentColor}
 .nav-btn.active{color:var(--text)}
 .nav-btn.active .nav-ico{background:var(--peach)}
-.nav-badge{position:absolute;top:0;right:14px;min-width:16px;height:16px;border-radius:999px;background:var(--green);color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
+.nav-badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;border-radius:999px;background:var(--green);color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
 .fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;width:56px;height:56px;border-radius:18px;border:0;background:var(--mint);color:#124531;font-size:30px;line-height:1;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-family:inherit}
 [data-theme="dark"] .fab{color:#0E2E21}
 .fab.hidden{display:none}
@@ -76,38 +76,36 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 .link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .link-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;background:var(--input-bg)}
 .link-btn:active{transform:scale(.97)}
+.link-btn svg{width:16px;height:16px;flex:0 0 auto}
+.link-btn .ico-phone{color:#2E7D5B;display:inline-flex}
+.link-btn .ico-wa{color:#25D366;display:inline-flex}
+.link-btn .ico-vk{color:#2787F5;display:inline-flex}
+.link-btn .ico-tg{color:#229ED9;display:inline-flex}
+.link-btn .ico-copy{display:inline-flex;opacity:.75}
+.brand-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;flex:0 0 auto}
+.brand-badge.max{background:#6C4CE0}
 .deal-move{display:flex;gap:6px;margin-top:10px}
 .deal-move button{flex:1;border:1px solid var(--border);background:var(--input-bg);color:var(--text);border-radius:10px;padding:7px 0;font-weight:800;font-size:15px;font-family:inherit}
 .showing-done{opacity:.55}
 .showing-done h3{text-decoration:line-through}
-
-/* Фото в карточке объекта */
 .obj-thumb-wrap{position:relative;margin:-4px -4px 10px;border-radius:12px;overflow:hidden;background:var(--input-bg)}
 .obj-thumb{width:100%;height:150px;object-fit:cover;display:block}
 .obj-photo-count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
-
-/* Блок загрузки фото в форме */
 .photos-editor{margin-bottom:12px}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .photo-item{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:var(--input-bg);border:1px solid var(--border)}
 .photo-item img{width:100%;height:100%;object-fit:cover;display:block}
 .photo-remove{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;font-family:inherit}
 .photo-add-btn{width:100%;border:1px dashed var(--border);background:var(--input-bg);color:var(--text);border-radius:12px;padding:12px;font-size:14px;font-weight:700;font-family:inherit}
-
-/* Просмотрщик фото */
 .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center}
 .lightbox.open{display:flex}
 .lightbox img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px}
 .lightbox-controls{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:16px;color:#fff;font-size:15px;font-weight:700}
 .lightbox-controls button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;font-family:inherit}
 .lightbox-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;font-family:inherit}
-
-/* Чек-лист */
 .checklist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .checklist label{display:flex;align-items:center;gap:8px;font-size:14px}
 .checklist input[type="checkbox"]{width:18px;height:18px;accent-color:var(--green)}
-
-/* Аналитика */
 .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .analytics-tile{background:var(--input-bg);border-radius:12px;padding:12px;text-align:center}
 .analytics-tile .value{font-size:22px;font-weight:800;color:var(--green)}
@@ -115,7 +113,6 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 .bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:12px}
 .bar-chart .bar{flex:1;background:var(--green);border-radius:4px 4px 0 0;min-height:2px;position:relative}
 .bar-chart .bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
-
 .modal-overlay{position:fixed;inset:0;background:rgba(20,25,22,.45);z-index:60;display:none;align-items:flex-end}
 .modal-overlay.open{display:flex}
 .modal{background:var(--card);color:var(--text);width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.15)}
@@ -128,18 +125,12 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 .modal-actions .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#1F2A24;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
 .pin-lock{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .pin-lock h2{margin:0 0 12px}
 .pin-lock input{font-size:22px;letter-spacing:8px;text-align:center;border:1px solid var(--border);border-radius:14px;padding:14px;width:220px;background:var(--input-bg);color:var(--text)}
 .pin-lock button{margin-top:12px}
-
 .voice-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);padding:6px 10px;font-size:12px;font-weight:700;margin-top:6px;font-family:inherit}
 .voice-btn.recording{background:var(--danger);color:#fff;border-color:transparent}
-
-.similar-list{margin-top:8px;display:flex;flex-direction:column;gap:6px}
-.similar-item{background:var(--input-bg);border-radius:10px;padding:8px 10px;font-size:13px}
-.similar-item b{display:block;font-size:14px}
 </style>
 </head>
 <body>
@@ -181,6 +172,10 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
       <span class="nav-ico">$</span>
       <span>Сделки</span>
       <span class="nav-badge" id="badge-deals"></span>
+    </button>
+    <button class="nav-btn" data-tab="analytics">
+      <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M5 20V10h3v10H5zm5.5 0V4h3v16h-3zM16 20v-7h3v7h-3z"/></svg></span>
+      <span>Аналитика</span>
     </button>
     <button class="nav-btn" data-tab="more">
       <span class="nav-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
@@ -263,6 +258,14 @@ const SHOWING_DURATIONS = [
   { value:'90', label:'1.5 часа' }
 ];
 
+const ICONS = {
+  phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20zm4.5-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1s-.6.8-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.2-1.3-1.9-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.2-.5s0-.4-.1-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.3s1 2.7 1.1 2.9c.1.2 1.9 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>',
+  vk: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.8 17c-5.1 0-8-3.5-8.1-9.3h2.5c.1 4.3 2 6.1 3.5 6.5V7.7h2.4v3.8c1.4-.2 2.9-1.8 3.4-3.8h2.4c-.4 2.4-2 4.1-3.1 4.8 1.1.6 3 2.1 3.6 4.5h-2.7c-.5-1.8-1.9-3.1-3.6-3.3V17h-.3z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9.8 15.6l-.4 4.1c.6 0 .9-.3 1.2-.6l2.9-2.8 6-4.9c.5-.4.9-.9.3-1.5L4.6 3.4c-.8-.3-1.5.2-1.8.9L.6 12.3c-.2.7.2 1 1.2 1.3l3.7 1.1 8.6 5.4.5.4z"/></svg>'
+};
+
 let db = { objects:[], clients:[], showings:[], deals:[] };
 let photoCache = {};
 let activeTab = 'objects';
@@ -285,9 +288,13 @@ const lbCounter = $('lb-counter');
 
 let lbList = [];
 let lbIndex = 0;
+let mediaDB = null;
+let photoDraft = null;
+let photoOriginal = null;
+let photoAddedInDraft = [];
+let activeRecognition = null;
 
 /* ---------- IndexedDB ---------- */
-let mediaDB = null;
 function openMediaDB(){
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('realtor_crm_media', 1);
@@ -316,6 +323,20 @@ function digitsOnly(s){ return String(s||'').replace(/\D/g,''); }
 function telHref(phone){ const d = digitsOnly(phone); if(!d) return ''; return 'tel:' + (phone.trim().startsWith('+') ? '+' : '') + d; }
 function waHref(phone){ let d = digitsOnly(phone); if(!d) return ''; if(d.length===11 && d.startsWith('8')) d='7'+d.slice(1); if(d.length===10) d='7'+d; return 'https://wa.me/'+d; }
 function vkHref(vk){ const v=String(vk||'').trim(); if(!v) return ''; if(/^https?:\/\//i.test(v)) return v; return 'https://vk.com/'+v.replace(/^@/,''); }
+function maxHref(v){
+  const s = String(v||'').trim();
+  if(!s) return '';
+  if(/^https?:\/\//i.test(s)) return s;
+  if(/^(max\.ru|max\.me|web\.max\.ru)\//i.test(s)) return 'https://' + s;
+  return 'https://max.ru/' + s.replace(/^@/,'');
+}
+function tgHref(v){
+  const s = String(v||'').trim();
+  if(!s) return '';
+  if(/^https?:\/\//i.test(s)) return s;
+  if(/^(t\.me|telegram\.me)\//i.test(s)) return 'https://' + s;
+  return 'https://t.me/' + s.replace(/^@/,'');
+}
 function statusOfObject(o){ return OBJECT_STATUSES.find(s=>s.key===(o.status||'active')) || OBJECT_STATUSES[0]; }
 function typeOfObject(o){ return OBJECT_TYPES.find(t=>t.value===(o.type||'flat')) || OBJECT_TYPES[0]; }
 function statusOfClient(c){ return CLIENT_STATUSES.find(s=>s.key===(c.status||'new')) || CLIENT_STATUSES[0]; }
@@ -420,15 +441,16 @@ function updateBadges(){
 
 function render(){
   normalizeArray();
-  const titles = { objects:'Объекты', clients:'Клиенты', calendar:'Календарь', deals:'Сделки', more:'Ещё' };
+  const titles = { objects:'Объекты', clients:'Клиенты', calendar:'Календарь', deals:'Сделки', analytics:'Аналитика', more:'Ещё' };
   title.textContent = titles[activeTab] || 'CRM Риелтор';
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
-  fab.classList.toggle('hidden', activeTab === 'more');
+  fab.classList.toggle('hidden', activeTab === 'more' || activeTab === 'analytics');
 
   if(activeTab === 'objects') renderObjects();
   else if(activeTab === 'clients') renderClients();
   else if(activeTab === 'calendar') renderCalendar();
   else if(activeTab === 'deals') renderDeals();
+  else if(activeTab === 'analytics') renderAnalyticsTab();
   else renderMore();
 
   updateBadges();
@@ -471,6 +493,16 @@ function renderObjects(){
         ? `<div class="obj-thumb-wrap" data-action="view-object-photos" data-id="${esc(o.id)}"><img class="obj-thumb" src="${firstPhoto}" alt="">${o.photos.length>1?`<span class="obj-photo-count">📷 ${o.photos.length}</span>`:''}</div>`
         : '';
 
+      const ownerLinks = [];
+      if(o.ownerPhone){
+        ownerLinks.push(`<a class="link-btn" href="${esc(telHref(o.ownerPhone))}"><span class="ico-phone">${ICONS.phone}</span> Собственник</a>`);
+        ownerLinks.push(`<a class="link-btn" href="${esc(waHref(o.ownerPhone))}" target="_blank" rel="noopener"><span class="ico-wa">${ICONS.wa}</span> WA</a>`);
+      }
+      const omx = maxHref(o.ownerMax);
+      if(omx) ownerLinks.push(`<a class="link-btn" href="${esc(omx)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
+      const otg = tgHref(o.ownerTg);
+      if(otg) ownerLinks.push(`<a class="link-btn" href="${esc(otg)}" target="_blank" rel="noopener"><span class="ico-tg">${ICONS.tg}</span> TG</a>`);
+
       return `<div class="card" data-action="edit-object" data-id="${esc(o.id)}">
         ${photoHtml}
         <div class="row"><h3>${esc(o.address)}</h3><span class="badge ${badgeClass}">${esc(st.label)}</span></div>
@@ -478,6 +510,7 @@ function renderObjects(){
         ${metaParts.length?`<div class="meta">${esc(metaParts.join(' · '))}</div>`:''}
         ${o.commission?`<div class="meta">Комиссия: ${esc(o.commission)}</div>`:''}
         ${o.note?`<div class="meta">${esc(o.note)}</div>`:''}
+        ${ownerLinks.length?`<div class="link-row">${ownerLinks.join('')}</div>`:''}
       </div>`;
     }).join('');
   }
@@ -515,11 +548,15 @@ function renderClients(){
       const tel = telHref(c.phone);
       const wa = waHref(c.phone);
       const vk = vkHref(c.vk);
+      const mx = maxHref(c.max);
+      const tg = tgHref(c.tg);
       const links = [];
-      if(tel) links.push(`<a class="link-btn" href="${esc(tel)}">📞 Позвонить</a>`);
-      if(wa) links.push(`<a class="link-btn" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>`);
-      if(vk) links.push(`<a class="link-btn" href="${esc(vk)}" target="_blank" rel="noopener">🌐 ВК</a>`);
-      if(c.phone) links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}">⧉ Копировать</button>`);
+      if(tel) links.push(`<a class="link-btn" href="${esc(tel)}"><span class="ico-phone">${ICONS.phone}</span> Позвонить</a>`);
+      if(wa) links.push(`<a class="link-btn" href="${esc(wa)}" target="_blank" rel="noopener"><span class="ico-wa">${ICONS.wa}</span> WhatsApp</a>`);
+      if(vk) links.push(`<a class="link-btn" href="${esc(vk)}" target="_blank" rel="noopener"><span class="ico-vk">${ICONS.vk}</span> ВК</a>`);
+      if(mx) links.push(`<a class="link-btn" href="${esc(mx)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
+      if(tg) links.push(`<a class="link-btn" href="${esc(tg)}" target="_blank" rel="noopener"><span class="ico-tg">${ICONS.tg}</span> Telegram</a>`);
+      if(c.phone) links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}"><span class="ico-copy">${ICONS.copy}</span> Копировать</button>`);
 
       const linkedDeals = db.deals.filter(d => String(d.clientId) === String(c.id));
       const badgeClass = st.key==='deal'?'':(st.key==='fail'?'red':'');
@@ -609,6 +646,72 @@ function renderDeals(){
   }).join('') + `</div>`;
 }
 
+/* ---------- Аналитика ---------- */
+function renderAnalyticsTab(){
+  const clientsCount = db.clients.length;
+  const showingsCount = db.showings.length;
+  const dealsCount = db.deals.length;
+  const closedDeals = db.deals.filter(d => d.status === 'closed');
+
+  const conversion1 = clientsCount ? Math.round(showingsCount / clientsCount * 100) : 0;
+  const conversion2 = showingsCount ? Math.round(dealsCount / showingsCount * 100) : 0;
+  const conversion3 = dealsCount ? Math.round(closedDeals.length / dealsCount * 100) : 0;
+
+  const clientBudgets = db.clients.map(c => parsePrice(c.budget)).filter(x => x > 0);
+  const avgBudget = clientBudgets.length ? Math.round(clientBudgets.reduce((a,b)=>a+b,0)/clientBudgets.length) : 0;
+
+  const objectPrices = db.objects.map(o => parsePrice(o.price)).filter(x => x > 0);
+  const avgPrice = objectPrices.length ? Math.round(objectPrices.reduce((a,b)=>a+b,0)/objectPrices.length) : 0;
+
+  const today = todayISO();
+  const weeks = [];
+  for(let i = 5; i >= 0; i--){
+    const end = addDaysISO(today, -7*i);
+    const start = addDaysISO(end, -6);
+    const cnt = db.showings.filter(s => s.date && s.date >= start && s.date <= end).length;
+    weeks.push({ label: '−'+i+'н', cnt });
+  }
+  const maxWeek = Math.max(1, ...weeks.map(w => w.cnt));
+
+  const incomeByMonth = {};
+  db.deals.forEach(d => {
+    if(d.status !== 'closed') return;
+    const payout = d.payoutDate || (d.createdAt ? d.createdAt.slice(0,7) : '');
+    if(!payout) return;
+    const month = payout.slice(0,7);
+    const amount = parsePrice(d.commission) || 0;
+    incomeByMonth[month] = (incomeByMonth[month] || 0) + amount;
+  });
+
+  const monthsHtml = Object.keys(incomeByMonth).sort().slice(-6).map(m =>
+    `<div class="meta">${esc(m)}: <b>${incomeByMonth[m].toLocaleString('ru-RU')} ₽</b></div>`
+  ).join('') || '<div class="meta">Пока нет закрытых сделок</div>';
+
+  main.innerHTML = `
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Конверсии</div>
+      <div class="analytics-grid">
+        <div class="analytics-tile"><div class="value">${conversion1}%</div><div class="label">Клиенты → показы</div></div>
+        <div class="analytics-tile"><div class="value">${conversion2}%</div><div class="label">Показы → сделки</div></div>
+        <div class="analytics-tile"><div class="value">${conversion3}%</div><div class="label">Сделки → закрыты</div></div>
+        <div class="analytics-tile"><div class="value">${avgBudget ? Math.round(avgBudget/1000000*10)/10+'M' : '—'}</div><div class="label">Средний бюджет</div></div>
+        <div class="analytics-tile"><div class="value">${avgPrice ? Math.round(avgPrice/1000000*10)/10+'M' : '—'}</div><div class="label">Средняя цена</div></div>
+      </div>
+    </div>
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Показы по неделям</div>
+      <div class="bar-chart">
+        ${weeks.map(w => `<div class="bar" style="height:${(w.cnt/maxWeek*100).toFixed(1)}%"><div class="bar-label">${w.cnt}</div></div>`).join('')}
+      </div>
+      <div class="meta" style="margin-top:22px;font-size:11px">${weeks.map(w=>esc(w.label)).join(' · ')}</div>
+    </div>
+    <div class="more-card">
+      <div class="section-title" style="margin-top:0">Доход по месяцам (закрытые сделки)</div>
+      ${monthsHtml}
+    </div>
+  `;
+}
+
 /* ---------- Ещё ---------- */
 function renderMore(){
   const theme = currentTheme();
@@ -620,11 +723,6 @@ function renderMore(){
   const pinSet = !!localStorage.getItem(PIN_KEY);
 
   main.innerHTML = `
-    <div class="more-card">
-      <div class="section-title" style="margin-top:0">Аналитика</div>
-      <div id="analytics-box"></div>
-    </div>
-
     <div class="more-card">
       <div class="section-title" style="margin-top:0">Статистика</div>
       <div class="meta">Объектов: ${db.objects.length} (в продаже: ${db.objects.filter(o=>(o.status||'active')==='active').length})</div>
@@ -658,15 +756,8 @@ function renderMore(){
         <button class="btn btn-secondary" data-action="more-export-csv-clients">📊 Экспорт клиентов (CSV)</button>
         <button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button>
         <button class="btn btn-secondary" data-action="more-share">🔗 Поделиться приложением</button>
-        <button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button>
-      </div>
-    </div>
-
-    <div class="more-card">
-      <div class="section-title" style="margin-top:0">Интеграции</div>
-      <div class="more-actions">
-        <button class="btn btn-secondary" data-action="more-vk-bot">🤖 Открыть VK-бота</button>
         <button class="btn btn-secondary" data-action="more-send-selection">📤 Отправить подборку клиенту</button>
+        <button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button>
       </div>
     </div>
 
@@ -676,78 +767,9 @@ function renderMore(){
       <div class="meta">Синхронизация между устройствами — в разработке</div>
     </div>
   `;
-  renderAnalytics();
-}
-
-/* ---------- Аналитика ---------- */
-function renderAnalytics(){
-  const box = $('analytics-box');
-  if(!box) return;
-
-  const clientsCount = db.clients.length;
-  const showingsCount = db.showings.length;
-  const dealsCount = db.deals.length;
-  const closedDeals = db.deals.filter(d => d.status === 'closed');
-
-  const conversion1 = clientsCount ? Math.round(showingsCount / clientsCount * 100) : 0;
-  const conversion2 = showingsCount ? Math.round(dealsCount / showingsCount * 100) : 0;
-  const conversion3 = dealsCount ? Math.round(closedDeals.length / dealsCount * 100) : 0;
-
-  const clientBudgets = db.clients.map(c => parsePrice(c.budget)).filter(x => x > 0);
-  const avgBudget = clientBudgets.length ? Math.round(clientBudgets.reduce((a,b)=>a+b,0)/clientBudgets.length) : 0;
-
-  const objectPrices = db.objects.map(o => parsePrice(o.price)).filter(x => x > 0);
-  const avgPrice = objectPrices.length ? Math.round(objectPrices.reduce((a,b)=>a+b,0)/objectPrices.length) : 0;
-
-  // Показы по неделям (за 6 недель)
-  const today = todayISO();
-  const weeks = [];
-  for(let i = 5; i >= 0; i--){
-    const end = addDaysISO(today, -7*i);
-    const start = addDaysISO(end, -6);
-    const cnt = db.showings.filter(s => s.date && s.date >= start && s.date <= end).length;
-    weeks.push({ label: '−'+i+'н', cnt });
-  }
-  const maxWeek = Math.max(1, ...weeks.map(w => w.cnt));
-
-  // Доход по месяцам (по закрытым сделкам с датой выплаты или датой создания)
-  const incomeByMonth = {};
-  db.deals.forEach(d => {
-    if(d.status !== 'closed') return;
-    const payout = d.payoutDate || (d.createdAt ? d.createdAt.slice(0,7) : '');
-    if(!payout) return;
-    const month = payout.slice(0,7);
-    const amount = parsePrice(d.commission) || 0;
-    incomeByMonth[month] = (incomeByMonth[month] || 0) + amount;
-  });
-
-  const monthsHtml = Object.keys(incomeByMonth).sort().slice(-6).map(m => 
-    `<div class="meta">${esc(m)}: <b>${incomeByMonth[m].toLocaleString('ru-RU')} ₽</b></div>`
-  ).join('') || '<div class="meta">Пока нет закрытых сделок</div>';
-
-  box.innerHTML = `
-    <div class="analytics-grid">
-      <div class="analytics-tile"><div class="value">${conversion1}%</div><div class="label">Клиенты → показы</div></div>
-      <div class="analytics-tile"><div class="value">${conversion2}%</div><div class="label">Показы → сделки</div></div>
-      <div class="analytics-tile"><div class="value">${conversion3}%</div><div class="label">Сделки → закрыты</div></div>
-      <div class="analytics-tile"><div class="value">${avgBudget ? Math.round(avgBudget/1000000*10)/10+'M' : '—'}</div><div class="label">Средний бюджет</div></div>
-      <div class="analytics-tile"><div class="value">${avgPrice ? Math.round(avgPrice/1000000*10)/10+'M' : '—'}</div><div class="label">Средняя цена</div></div>
-    </div>
-    <div class="section-title" style="margin-top:14px">Показы по неделям</div>
-    <div class="bar-chart">
-      ${weeks.map(w => `<div class="bar" style="height:${(w.cnt/maxWeek*100).toFixed(1)}%"><div class="bar-label">${w.cnt}</div></div>`).join('')}
-    </div>
-    <div class="meta" style="margin-top:22px;font-size:11px">${weeks.map(w=>esc(w.label)).join(' · ')}</div>
-    <div class="section-title" style="margin-top:16px">Доход по месяцам (закрытые сделки)</div>
-    ${monthsHtml}
-  `;
 }
 
 /* ---------- Модальные формы ---------- */
-let photoDraft = null;
-let photoOriginal = null;
-let photoAddedInDraft = [];
-
 function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPhotos = false }){
   photoDraft = withPhotos ? [...((values && values.photos) || [])] : null;
   photoOriginal = withPhotos ? [...((values && values.photos) || [])] : null;
@@ -764,6 +786,7 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPh
         </div>
       ` : ''}
       ${fields.map(f => {
+        if(f.checklist) return '';
         const val = values && values[f.name]!=null ? values[f.name] : (f.defaultValue||'');
         if(f.type === 'select'){
           return `<div class="field"><label>${esc(f.label)}</label>
@@ -795,7 +818,7 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPh
   if(fields.some(f => f.checklist)) drawChecklist(values && values.checklist);
   bindVoiceButtons();
 
-  $('modal-cancel').onclick = () => { cleanupDraftPhotos(); closeModal(); };
+  $('modal-cancel').onclick = () => { closeModal(); };
 
   const formEl = $('modal-form');
   formEl.onsubmit = (e) => {
@@ -829,13 +852,17 @@ function openForm({ title: formTitle, fields, values, onSubmit, onDelete, withPh
   }
 }
 
-function closeModal(){ modal.classList.remove('open'); modalBox.innerHTML = ''; }
-modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
-
-function cleanupDraftPhotos(){
-  photoAddedInDraft.forEach(id => { delete photoCache[id]; idbDeletePhoto(id); });
+function closeModal(){
+  if(photoAddedInDraft && photoAddedInDraft.length){
+    photoAddedInDraft.forEach(id => { delete photoCache[id]; idbDeletePhoto(id); });
+  }
   photoAddedInDraft = [];
+  photoDraft = null;
+  photoOriginal = null;
+  modal.classList.remove('open');
+  modalBox.innerHTML = '';
 }
+modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
 
 function drawPhotoGrid(){
   const grid = $('photo-grid');
@@ -873,7 +900,6 @@ function drawChecklist(current){
 }
 
 /* ---------- Голосовой ввод ---------- */
-let activeRecognition = null;
 function bindVoiceButtons(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   modalBox.querySelectorAll('.voice-btn').forEach(btn => {
@@ -920,6 +946,8 @@ function openObjectForm(obj){
       { name:'listingUrl', label:'Ссылка на объявление', placeholder:'https://...' },
       { name:'ownerName', label:'Собственник (имя)', placeholder:'Иван Иванов' },
       { name:'ownerPhone', label:'Собственник (телефон)', type:'tel', placeholder:'+7 900 000-00-00' },
+      { name:'ownerMax', label:'Собственник (MAX)', placeholder:'max.ru/... или ник' },
+      { name:'ownerTg', label:'Собственник (Telegram)', placeholder:'@nickname или t.me/...' },
       { name:'note', label:'Заметка', type:'textarea', voice:true }
     ],
     values: obj||{},
@@ -941,7 +969,7 @@ function openObjectForm(obj){
       }
       showToast(obj?'Объект обновлён':'Объект добавлен');
     },
-    onDelete: obj?()=>{ 
+    onDelete: obj?()=>{
       (obj.photos||[]).forEach(pid => idbDeletePhoto(pid));
       db.objects = db.objects.filter(x=>x.id!==obj.id);
       showToast('Объект удалён');
@@ -976,6 +1004,8 @@ function openClientForm(client){
       { name:'status', label:'Статус', type:'select', options:statusOptions, defaultValue:'new' },
       { name:'budget', label:'Бюджет', placeholder:'до 12 млн' },
       { name:'vk', label:'ВК (ссылка или ник)', placeholder:'vk.com/id... или nickname' },
+      { name:'max', label:'MAX (ссылка или ник)', placeholder:'max.ru/... или ник' },
+      { name:'tg', label:'Telegram (ссылка или @ник)', placeholder:'@nickname или t.me/...' },
       { name:'lastContact', label:'Последний контакт', type:'date', defaultValue: todayISO() },
       { name:'note', label:'Заметка', type:'textarea', voice:true }
     ],
@@ -1007,17 +1037,15 @@ function openClientForm(client){
 function openShowingForm(showing){
   const objectOptions = [{ value:'', label:'— не выбран —' }].concat(db.objects.map(o => ({ value:o.id, label:o.address })));
   const clientOptions = [{ value:'', label:'— не выбран —' }].concat(db.clients.map(c => ({ value:c.id, label:c.name + (c.phone?' · '+c.phone:'') })));
-  const durOptions = SHOWING_DURATIONS;
-  const resOptions = SHOWING_RESULTS;
   openForm({
     title: showing?'Показ':'Новый показ',
     fields: [
       { name:'date', label:'Дата', type:'date', required:true, defaultValue:todayISO() },
       { name:'time', label:'Время', type:'time', required:true, defaultValue:'12:00' },
-      { name:'duration', label:'Длительность', type:'select', options:durOptions, defaultValue:'60' },
+      { name:'duration', label:'Длительность', type:'select', options:SHOWING_DURATIONS, defaultValue:'60' },
       { name:'objectId', label:'Объект', type:'select', options:objectOptions },
       { name:'clientId', label:'Клиент', type:'select', options:clientOptions },
-      { name:'result', label:'Результат', type:'select', options:resOptions, defaultValue:'' },
+      { name:'result', label:'Результат', type:'select', options:SHOWING_RESULTS, defaultValue:'' },
       { name:'note', label:'Заметка', type:'textarea', voice:true }
     ],
     values: showing||{},
@@ -1057,7 +1085,7 @@ function openDealForm(deal){
   });
 }
 
-/* ---------- Делегированные клики ---------- */
+/* ---------- Клики ---------- */
 main.addEventListener('click', (e) => {
   if(e.target.closest('a')) return;
   const el = e.target.closest('[data-action]');
@@ -1065,6 +1093,13 @@ main.addEventListener('click', (e) => {
   const action = el.dataset.action;
   const id = el.dataset.id;
 
+  if(action === 'view-object-photos'){
+    const obj = findById(db.objects, id);
+    if(obj && obj.photos && obj.photos.length){
+      openLightbox(obj.photos.slice(), 0);
+    }
+    return;
+  }
   if(action === 'edit-object') openObjectForm(findById(db.objects, id));
   else if(action === 'edit-client') openClientForm(findById(db.clients, id));
   else if(action === 'edit-showing') openShowingForm(findById(db.showings, id));
@@ -1099,18 +1134,18 @@ main.addEventListener('click', (e) => {
   }
   else if(action === 'toggle-theme'){
     applyTheme(currentTheme()==='dark'?'light':'dark');
-    renderMore();
+    render();
   }
   else if(action === 'toggle-pin'){
     const pin = localStorage.getItem(PIN_KEY);
     if(pin){
-      if(confirm('Снять PIN?')){ localStorage.removeItem(PIN_KEY); showToast('PIN снят'); renderMore(); }
+      if(confirm('Снять PIN?')){ localStorage.removeItem(PIN_KEY); showToast('PIN снят'); render(); }
     } else {
       const newPin = prompt('Введите новый PIN (4–6 цифр):');
       if(newPin && /^\d{4,6}$/.test(newPin)){
         localStorage.setItem(PIN_KEY, newPin);
         showToast('PIN установлен');
-        renderMore();
+        render();
       } else if(newPin) showToast('PIN должен быть 4–6 цифр');
     }
   }
@@ -1134,10 +1169,6 @@ main.addEventListener('click', (e) => {
   else if(action === 'more-install'){
     if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.finally(()=>{ deferredPrompt = null; render(); }); }
     else alert('Откройте страницу в Chrome на Android, меню ⋮ → «Установить приложение» или «Добавить на главный экран».');
-  }
-  else if(action === 'more-vk-bot'){
-    const vkBotUrl = prompt('Введите ссылку на VK-бота (например, https://vk.me/your_bot):', '');
-    if(vkBotUrl) window.open(vkBotUrl, '_blank');
   }
   else if(action === 'more-send-selection'){ openSendSelectionModal(); }
 });
@@ -1169,7 +1200,6 @@ function exportData(){
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
   showToast('Файл резервной копии сохранён');
 }
-
 function csvEscape(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; }
 function exportCSV(rows, filename){
   const csv = rows.map(r => r.map(csvEscape).join(';')).join('\r\n');
@@ -1181,24 +1211,25 @@ function exportCSV(rows, filename){
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
   showToast('CSV-файл сохранён');
 }
-
 function exportObjectsCSV(){
-  const rows = [['Адрес','Цена','Тип','Статус','Район','Комнат','Площадь','Этаж','Этажность','Комиссия','Собственник','Телефон','Ключи','Ссылка','Заметка']];
+  const rows = [['Адрес','Цена','Тип','Статус','Район','Комнат','Площадь','Этаж','Этажность','Комиссия','Собственник','Телефон','MAX','Telegram','Ключи','Ссылка','Заметка']];
   db.objects.forEach(o => {
     rows.push([
       o.address||'', o.price||'', typeOfObject(o).label, statusOfObject(o).label,
       o.district||'', o.rooms||'', o.area||'', o.floor||'', o.floors||'',
-      o.commission||'', o.ownerName||'', o.ownerPhone||'', o.keysStatus||'',
-      o.listingUrl||'', o.note||''
+      o.commission||'', o.ownerName||'', o.ownerPhone||'', o.ownerMax||'', o.ownerTg||'',
+      o.keysStatus||'', o.listingUrl||'', o.note||''
     ]);
   });
   exportCSV(rows, 'objects-' + todayISO() + '.csv');
 }
-
 function exportClientsCSV(){
-  const rows = [['Имя','Телефон','Тип','Статус','Бюджет','ВК','Последний контакт','Заметка']];
+  const rows = [['Имя','Телефон','Тип','Статус','Бюджет','ВК','MAX','Telegram','Последний контакт','Заметка']];
   db.clients.forEach(c => {
-    rows.push([c.name||'', c.phone||'', typeOfClient(c).label, statusOfClient(c).label, c.budget||'', c.vk||'', c.lastContact||'', c.note||'']);
+    rows.push([
+      c.name||'', c.phone||'', typeOfClient(c).label, statusOfClient(c).label,
+      c.budget||'', c.vk||'', c.max||'', c.tg||'', c.lastContact||'', c.note||''
+    ]);
   });
   exportCSV(rows, 'clients-' + todayISO() + '.csv');
 }
@@ -1235,7 +1266,7 @@ $('import-file').addEventListener('change', (e) => {
 function openSendSelectionModal(){
   if(!db.clients.length){ showToast('Сначала добавьте клиентов'); return; }
   const clientOptions = db.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('');
-  const objChecks = db.objects.filter(o => (o.status||'active')==='active').map(o => 
+  const objChecks = db.objects.filter(o => (o.status||'active')==='active').map(o =>
     `<label style="display:flex;gap:6px;align-items:flex-start;margin-bottom:6px;font-size:14px"><input type="checkbox" value="${esc(o.id)}" data-sel-obj> <span>${esc(o.address)} — ${esc(o.price)}</span></label>`
   ).join('') || '<div class="meta">Нет активных объектов</div>';
 
@@ -1285,7 +1316,7 @@ function openSendSelectionModal(){
   };
 }
 
-/* ---------- Фото: превью и просмотрщик ---------- */
+/* ---------- Фото ---------- */
 $('photo-file').addEventListener('change', async (e) => {
   const files = Array.from(e.target.files || []);
   if(!files.length) return;
@@ -1322,16 +1353,6 @@ modalBox.addEventListener('click', (e) => {
   }
 });
 
-/* Открытие фото из карточки объекта */
-document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-action="view-object-photos"]');
-  if(!el) return;
-  e.stopPropagation();
-  const obj = findById(db.objects, el.dataset.id);
-  if(!obj || !obj.photos || !obj.photos.length) return;
-  openLightbox(obj.photos.slice(), 0);
-}, true);
-
 function openLightbox(list, idx){
   lbList = list; lbIndex = idx;
   showLbIndex();
@@ -1347,19 +1368,17 @@ $('lb-prev').onclick = () => { lbIndex = (lbIndex - 1 + lbList.length) % lbList.
 $('lb-next').onclick = () => { lbIndex = (lbIndex + 1) % lbList.length; showLbIndex(); };
 lightbox.addEventListener('click', (e) => { if(e.target === lightbox) lightbox.classList.remove('open'); });
 
-/* ---------- Напоминания ---------- */
+/* ---------- Напоминания и автобэкап ---------- */
 function checkReminders(){
   const today = todayISO();
   const tomorrow = addDaysISO(today, 1);
   const reminders = db.showings.filter(s => !s.done && (s.date === today || s.date === tomorrow));
   if(!reminders.length) return;
-
   const text = reminders.map(s => {
     const o = objectName(s.objectId);
     const c = clientName(s.clientId);
     return `${formatDateRu(s.date)} ${s.time} — ${o||'объект'}${c?' ('+c+')':''}`;
   }).join('\n');
-
   if('Notification' in window && Notification.permission === 'granted'){
     new Notification('Показы на сегодня/завтра', { body: text });
   } else if('Notification' in window && Notification.permission !== 'denied'){
@@ -1369,15 +1388,12 @@ function checkReminders(){
   }
   showToast('Напоминание: ' + reminders.length + ' показ(ов)');
 }
-
-/* ---------- Автобэкап ---------- */
 function autoBackupCheck(){
   const last = localStorage.getItem(LAST_BACKUP_KEY);
   const today = todayISO();
   if(last === today) return;
   if(db.objects.length || db.clients.length || db.showings.length || db.deals.length){
     localStorage.setItem(LAST_BACKUP_KEY, today);
-    // Автосохранение JSON-копии в поле meta
     try{
       const snapshot = JSON.parse(JSON.stringify(db));
       snapshot._photos = photoCache;
@@ -1392,7 +1408,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredPrompt = e;
   if(activeTab === 'more') renderMore();
 });
-
 if('serviceWorker' in navigator){
   window.addEventListener('load', async () => {
     try{
@@ -1423,13 +1438,11 @@ async function bootAfterPin(){
   render();
   setTimeout(() => { checkReminders(); autoBackupCheck(); }, 600);
 }
-
 function startApp(){
   const pin = localStorage.getItem(PIN_KEY);
   if(pin){ checkPinGate(); }
   else { bootAfterPin(); }
 }
-
 startApp();
 </script>
 </body>

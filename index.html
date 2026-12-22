@@ -8,7 +8,7 @@
 <meta name="application-name" content="Помощник риелтора">
 <title>Помощник риелтора</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon2.svg" type="image/svg+xml">
 <style>
 :root{
   --bg:#F7F5F0; --card:#FFFFFF; --text:#1F2A24; --muted:#7C857F;
@@ -75,7 +75,7 @@ main{flex:1;padding:8px 16px 100px;overflow-x:hidden}
 .btn-danger{background:#F6D5D3;color:#7A1F1C}
 [data-theme="dark"] .btn-danger{background:#4A2321;color:#F0A6A2}
 .link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.link-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;background:var(--input-bg)}
+.link-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none;background:var(--input-bg);cursor:pointer}
 .link-btn:active{transform:scale(.97)}
 .link-btn svg{width:16px;height:16px;flex:0 0 auto}
 .link-btn .ico-phone{color:#2E7D5B;display:inline-flex}
@@ -208,6 +208,7 @@ const STORAGE_KEY = 'realtor_crm_v1';
 const THEME_KEY = 'realtor_crm_theme';
 const PIN_KEY = 'realtor_crm_pin';
 const LAST_BACKUP_KEY = 'realtor_crm_last_backup';
+const HIDDEN_KEY = 'realtor_hidden_links_v1';
 
 const DEAL_STATUSES = [
   { key:'new', label:'Новый' },
@@ -322,27 +323,112 @@ function addDaysISO(iso, days){ const [y,m,d] = iso.split('-').map(Number); cons
 function formatDateRu(iso){ if(!iso) return ''; const p = String(iso).split('-'); if(p.length!==3) return iso; return p[2]+'.'+p[1]+'.'+p[0]; }
 function digitsOnly(s){ return String(s||'').replace(/\D/g,''); }
 function telHref(phone){ const d = digitsOnly(phone); if(!d) return ''; return 'tel:' + (phone.trim().startsWith('+') ? '+' : '') + d; }
-function waHref(phone){ let d = digitsOnly(phone); if(!d) return ''; if(d.length===11 && d.startsWith('8')) d='7'+d.slice(1); if(d.length===10) d='7'+d; return 'https://wa.me/'+d; }
-function vkHref(vk){ const v=String(vk||'').trim(); if(!v) return ''; if(/^https?:\/\//i.test(v)) return v; return 'https://vk.com/'+v.replace(/^@/,''); }
-function maxHref(v){
-  const s = String(v||'').trim();
-  if(!s) return '';
-  if(/^https?:\/\//i.test(s)) return s;
-  if(/^(max\.ru|max\.me|web\.max\.ru)\//i.test(s)) return 'https://' + s;
-  return 'https://max.ru/' + s.replace(/^@/,'');
-}
-function tgHref(v){
-  const s = String(v||'').trim();
-  if(!s) return '';
-  if(/^https?:\/\//i.test(s)) return s;
-  if(/^(t\.me|telegram\.me)\//i.test(s)) return 'https://' + s;
-  return 'https://t.me/' + s.replace(/^@/,'');
-}
 function statusOfObject(o){ return OBJECT_STATUSES.find(s=>s.key===(o.status||'active')) || OBJECT_STATUSES[0]; }
 function typeOfObject(o){ return OBJECT_TYPES.find(t=>t.value===(o.type||'flat')) || OBJECT_TYPES[0]; }
 function statusOfClient(c){ return CLIENT_STATUSES.find(s=>s.key===(c.status||'new')) || CLIENT_STATUSES[0]; }
 function typeOfClient(c){ return CLIENT_TYPES.find(t=>t.value===(c.type||'buyer')) || CLIENT_TYPES[0]; }
 function parsePrice(v){ const n = digitsOnly(v); return n ? parseInt(n, 10) : 0; }
+
+/* ---------- Скрытие нерабочих кнопок мессенджеров ---------- */
+function getHiddenMap(){
+  try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '{}') || {}; }
+  catch(e){ return {}; }
+}
+function saveHiddenMap(m){ try{ localStorage.setItem(HIDDEN_KEY, JSON.stringify(m)); }catch(e){} }
+function hiddenKey(scope, id, channel){ return scope + ':' + id + ':' + channel; }
+function isLinkHidden(scope, id, channel){ return !!getHiddenMap()[hiddenKey(scope, id, channel)]; }
+function markLinkHidden(scope, id, channel){
+  const m = getHiddenMap();
+  m[hiddenKey(scope, id, channel)] = Date.now();
+  saveHiddenMap(m);
+}
+function unhideLinks(scope, id){
+  const m = getHiddenMap();
+  Object.keys(m).forEach(k => { if(k.indexOf(scope + ':' + id + ':') === 0) delete m[k]; });
+  saveHiddenMap(m);
+}
+function getHiddenFor(scope, id){
+  const m = getHiddenMap();
+  const prefix = scope + ':' + id + ':';
+  return Object.keys(m).filter(k => k.indexOf(prefix) === 0).map(k => k.slice(prefix.length));
+}
+function normWaPhone(phone){
+  let d = digitsOnly(phone);
+  if(!d) return '';
+  if(d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+  if(d.length === 10) d = '7' + d;
+  return d;
+}
+function buildChannelLink(channel, entity){
+  const phone = digitsOnly(entity && entity.phone);
+  const waPhone = normWaPhone(entity && entity.phone);
+  if(channel === 'wa'){
+    if(waPhone.length >= 10) return 'https://wa.me/' + waPhone;
+    return '';
+  }
+  if(channel === 'vk'){
+    const vk = String((entity && entity.vk) || '').trim();
+    if(!vk) return '';
+    let path = vk.replace(/^https?:\/\//i,'').replace(/^vk\.com\//i,'').replace(/^vk\.ru\//i,'').replace(/^@/,'');
+    if(!path) return '';
+    return 'vk://vk.com/' + path;
+  }
+  if(channel === 'tg'){
+    const tg = String((entity && entity.tg) || '').trim();
+    if(tg){
+      const m = tg.match(/t\.me\/([A-Za-z0-9_]+)/i);
+      if(m) return 'tg://resolve?domain=' + m[1];
+      const nick = tg.replace(/^@/,'').replace(/^https?:\/\//i,'');
+      if(nick && /^[A-Za-z0-9_]+$/.test(nick)) return 'tg://resolve?domain=' + nick;
+    }
+    if(phone.length >= 10) return 'tg://resolve?phone=' + phone;
+    return '';
+  }
+  if(channel === 'max'){
+    const mx = String((entity && entity.max) || '').trim();
+    if(mx){
+      if(/^https?:\/\//i.test(mx)) return mx;
+      if(/^(max\.ru|max\.me|web\.max\.ru)\//i.test(mx)) return 'https://' + mx;
+      return 'https://max.ru/' + mx.replace(/^@/,'');
+    }
+    if(phone.length >= 10) return 'https://max.ru/' + phone;
+    return '';
+  }
+  return '';
+}
+let pendingLinkOpen = null;
+function attemptOpenChannel(e, href, channel, scope, id, afterFail){
+  if(!href) return;
+  if(e) e.preventDefault();
+  if(pendingLinkOpen){ clearTimeout(pendingLinkOpen.timer); try{ pendingLinkOpen.cleanup(); }catch(_){} pendingLinkOpen = null; }
+
+  let opened = false;
+  function cleanup(){
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('pagehide', onPageHide);
+  }
+  function onBlur(){ opened = true; cleanup(); if(pendingLinkOpen) pendingLinkOpen = null; }
+  function onVis(){ if(document.hidden){ opened = true; cleanup(); if(pendingLinkOpen) pendingLinkOpen = null; } }
+  function onPageHide(){ opened = true; cleanup(); if(pendingLinkOpen) pendingLinkOpen = null; }
+
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('pagehide', onPageHide);
+
+  const timer = setTimeout(() => {
+    cleanup();
+    pendingLinkOpen = null;
+    if(!opened){
+      markLinkHidden(scope, id, channel);
+      showToast('Приложение не открылось — кнопка скрыта');
+      if(typeof afterFail === 'function') afterFail();
+    }
+  }, 2600);
+  pendingLinkOpen = { timer, cleanup };
+
+  setTimeout(() => { try{ window.location.href = href; }catch(_){} }, 10);
+}
 
 /* ---------- Данные ---------- */
 function loadDB(){
@@ -504,15 +590,25 @@ function renderObjects(){
         ? `<div class="obj-thumb-wrap" data-action="view-object-photos" data-id="${esc(o.id)}"><img class="obj-thumb" src="${firstPhoto}" alt="">${o.photos.length>1?`<span class="obj-photo-count">📷 ${o.photos.length}</span>`:''}</div>`
         : '';
 
+      const ownerEntity = { phone: o.ownerPhone, tg: o.ownerTg, max: o.ownerMax, vk: '' };
+      const oCh = {
+        wa: buildChannelLink('wa', ownerEntity),
+        max: buildChannelLink('max', ownerEntity),
+        tg: buildChannelLink('tg', ownerEntity)
+      };
       const ownerLinks = [];
       if(o.ownerPhone){
         ownerLinks.push(`<a class="link-btn" href="${esc(telHref(o.ownerPhone))}"><span class="ico-phone">${ICONS.phone}</span> Собственник</a>`);
-        ownerLinks.push(`<a class="link-btn" href="${esc(waHref(o.ownerPhone))}" target="_blank" rel="noopener"><span class="ico-wa">${ICONS.wa}</span> WA</a>`);
       }
-      const omx = maxHref(o.ownerMax);
-      if(omx) ownerLinks.push(`<a class="link-btn" href="${esc(omx)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
-      const otg = tgHref(o.ownerTg);
-      if(otg) ownerLinks.push(`<a class="link-btn" href="${esc(otg)}" target="_blank" rel="noopener"><span class="ico-tg">${ICONS.tg}</span> TG</a>`);
+      if(oCh.wa && !isLinkHidden('o', o.id, 'wa')) ownerLinks.push(`<a class="link-btn" data-link-channel="wa" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.wa)}"><span class="ico-wa">${ICONS.wa}</span> WA</a>`);
+      if(oCh.max && !isLinkHidden('o', o.id, 'max')) ownerLinks.push(`<a class="link-btn" data-link-channel="max" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
+      if(oCh.tg && !isLinkHidden('o', o.id, 'tg')) ownerLinks.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="o" data-link-id="${esc(o.id)}" href="${esc(oCh.tg)}"><span class="ico-tg">${ICONS.tg}</span> TG</a>`);
+
+      const oHidden = getHiddenFor('o', o.id);
+      const oTitles = { wa:'WA', tg:'TG', max:'MAX' };
+      const oHiddenRow = oHidden.length
+        ? `<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="o" data-id="${esc(o.id)}">🔕 Скрыто: ${esc(oHidden.map(ch => oTitles[ch] || ch).join(', '))} · Вернуть</button></div>`
+        : '';
 
       return `<div class="card" data-action="edit-object" data-id="${esc(o.id)}">
         ${photoHtml}
@@ -522,6 +618,7 @@ function renderObjects(){
         ${o.commission?`<div class="meta">Комиссия: ${esc(o.commission)}</div>`:''}
         ${o.note?`<div class="meta">${esc(o.note)}</div>`:''}
         ${ownerLinks.length?`<div class="link-row">${ownerLinks.join('')}</div>`:''}
+        ${oHiddenRow}
       </div>`;
     }).join('');
   }
@@ -568,20 +665,29 @@ function renderClients(){
       const st = statusOfClient(c);
       const tp = typeOfClient(c);
       const tel = telHref(c.phone);
-      const wa = waHref(c.phone);
-      const vk = vkHref(c.vk);
-      const mx = maxHref(c.max);
-      const tg = tgHref(c.tg);
+      const chLinks = {
+        wa: buildChannelLink('wa', c),
+        vk: buildChannelLink('vk', c),
+        max: buildChannelLink('max', c),
+        tg: buildChannelLink('tg', c)
+      };
       const links = [];
       if(tel) links.push(`<a class="link-btn" href="${esc(tel)}"><span class="ico-phone">${ICONS.phone}</span> Позвонить</a>`);
-      if(wa) links.push(`<a class="link-btn" href="${esc(wa)}" target="_blank" rel="noopener"><span class="ico-wa">${ICONS.wa}</span> WhatsApp</a>`);
-      if(vk) links.push(`<a class="link-btn" href="${esc(vk)}" target="_blank" rel="noopener"><span class="ico-vk">${ICONS.vk}</span> ВК</a>`);
-      if(mx) links.push(`<a class="link-btn" href="${esc(mx)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
-      if(tg) links.push(`<a class="link-btn" href="${esc(tg)}" target="_blank" rel="noopener"><span class="ico-tg">${ICONS.tg}</span> Telegram</a>`);
+      if(chLinks.wa && !isLinkHidden('c', c.id, 'wa')) links.push(`<a class="link-btn" data-link-channel="wa" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(chLinks.wa)}"><span class="ico-wa">${ICONS.wa}</span> WhatsApp</a>`);
+      if(chLinks.vk && !isLinkHidden('c', c.id, 'vk')) links.push(`<a class="link-btn" data-link-channel="vk" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(chLinks.vk)}"><span class="ico-vk">${ICONS.vk}</span> ВК</a>`);
+      if(chLinks.max && !isLinkHidden('c', c.id, 'max')) links.push(`<a class="link-btn" data-link-channel="max" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(chLinks.max)}" target="_blank" rel="noopener"><span class="brand-badge max">M</span> MAX</a>`);
+      if(chLinks.tg && !isLinkHidden('c', c.id, 'tg')) links.push(`<a class="link-btn" data-link-channel="tg" data-link-scope="c" data-link-id="${esc(c.id)}" href="${esc(chLinks.tg)}"><span class="ico-tg">${ICONS.tg}</span> Telegram</a>`);
       if(c.phone) links.push(`<button class="link-btn" data-action="copy-phone" data-phone="${esc(c.phone)}"><span class="ico-copy">${ICONS.copy}</span> Копировать</button>`);
 
       const linkedDeals = db.deals.filter(d => String(d.clientId) === String(c.id));
       const badgeClass = st.key==='deal'?'':(st.key==='fail'?'red':'');
+
+      const hiddenChannels = getHiddenFor('c', c.id);
+      const channelTitles = { wa:'WhatsApp', vk:'ВК', tg:'Telegram', max:'MAX' };
+      const hiddenNames = hiddenChannels.map(ch => channelTitles[ch] || ch).join(', ');
+      const hiddenRow = hiddenChannels.length
+        ? `<div class="link-row" style="margin-top:8px"><button class="link-btn" data-action="unhide-links" data-scope="c" data-id="${esc(c.id)}">🔕 Скрыто: ${esc(hiddenNames)} · Вернуть</button></div>`
+        : '';
 
       return `<div class="card" data-action="edit-client" data-id="${esc(c.id)}">
         <div class="row"><h3>${esc(c.name)}</h3><span class="badge ${badgeClass}">${esc(st.label)}</span></div>
@@ -591,6 +697,7 @@ function renderClients(){
         ${c.note?`<div class="meta">${esc(c.note)}</div>`:''}
         ${linkedDeals.length?`<div class="meta">Сделок: ${linkedDeals.length}</div>`:''}
         ${links.length?`<div class="link-row">${links.join('')}</div>`:''}
+        ${hiddenRow}
       </div>`;
     }).join('');
   }
@@ -1107,6 +1214,15 @@ function openDealForm(deal){
 
 /* ---------- Клики ---------- */
 main.addEventListener('click', (e) => {
+  const linkEl = e.target.closest('a.link-btn[data-link-channel]');
+  if(linkEl){
+    const channel = linkEl.dataset.linkChannel;
+    const scope = linkEl.dataset.linkScope;
+    const id = linkEl.dataset.linkId;
+    const href = linkEl.getAttribute('href') || '';
+    attemptOpenChannel(e, href, channel, scope, id, () => render());
+    return;
+  }
   if(e.target.closest('a')) return;
   const el = e.target.closest('[data-action]');
   if(!el) return;
@@ -1151,6 +1267,13 @@ main.addEventListener('click', (e) => {
       saveDB(); render();
       showToast('Этап: ' + DEAL_STATUSES[nextIdx].label);
     }
+  }
+  else if(action === 'unhide-links'){
+    const scope = el.dataset.scope;
+    const id = el.dataset.id;
+    unhideLinks(scope, id);
+    showToast('Скрытые кнопки восстановлены');
+    render();
   }
   else if(action === 'toggle-theme'){
     applyTheme(currentTheme()==='dark'?'light':'dark');

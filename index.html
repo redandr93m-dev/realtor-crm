@@ -293,7 +293,13 @@ function loadDB(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const 
   sb.from('deals').select('*').then(({data})=>{if(data){db.deals=data.map(rowToDeal);saveDBLocalOnly();render();}});
 }
 function saveDBLocalOnly(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}catch(e){}}
-function saveDB(){saveDBLocalOnly();sb.from('objects').upsert(db.objects.map(objectToRow)).then(()=>{});sb.from('clients').upsert(db.clients.map(clientToRow)).then(()=>{});sb.from('showings').upsert(db.showings.map(showingToRow)).then(()=>{});sb.from('deals').upsert(db.deals.map(dealToRow)).then(()=>{});}
+function saveDB(){
+  saveDBLocalOnly();
+  sb.from('objects').upsert(db.objects.map(objectToRow)).then(({error})=>{if(error)showToast('Objects: '+error.message);});
+  sb.from('clients').upsert(db.clients.map(clientToRow)).then(({error})=>{if(error)showToast('Clients: '+error.message);});
+  sb.from('showings').upsert(db.showings.map(showingToRow)).then(({error})=>{if(error)showToast('Showings: '+error.message);});
+  sb.from('deals').upsert(db.deals.map(dealToRow)).then(({error})=>{if(error)showToast('Deals: '+error.message);});
+}
 function findById(arr,id){return arr.find(x=>String(x.id)===String(id));}
 function objectName(id){const o=findById(db.objects,id);return o?o.address:'';}
 function clientName(id){const c=findById(db.clients,id);return c?c.name:'';}

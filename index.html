@@ -277,6 +277,35 @@ function normWaPhone(phone){let d=digitsOnly(phone);if(!d)return '';if(d.length=
 function buildChannelLink(channel,entity){const phone=digitsOnly(entity&&entity.phone);const waP=normWaPhone(entity&&entity.phone);if(channel==='wa')return waP.length>=10?'https://wa.me/'+waP:'';if(channel==='vk'){const vk=String((entity&&entity.vk)||'').trim();if(!vk)return '';let p=vk.replace(/^https?:\/\//i,'').replace(/^vk\.com\//i,'').replace(/^vk\.ru\//i,'').replace(/^@/,'');return p?'vk://vk.com/'+p:'';}if(channel==='tg'){const tg=String((entity&&entity.tg)||'').trim();if(tg){const m=tg.match(/t\.me\/([A-Za-z0-9_]+)/i);if(m)return 'tg://resolve?domain='+m[1];const nick=tg.replace(/^@/,'').replace(/^https?:\/\//i,'');if(nick&&/^[A-Za-z0-9_]+$/.test(nick))return 'tg://resolve?domain='+nick;}return phone.length>=10?'tg://resolve?phone='+phone:'';}if(channel==='max'){const mx=String((entity&&entity.max)||'').trim();if(mx){if(/^https?:\/\//i.test(mx))return mx;if(/^(max\.ru|max\.me|web\.max\.ru)\//i.test(mx))return 'https://'+mx;return 'https://max.ru/'+mx.replace(/^@/,'');}return phone.length>=10?'https://max.ru/'+phone:'';}return '';}
 let pendingLinkOpen=null;
 function attemptOpenChannel(e,href,channel,scope,id,afterFail){if(!href)return;if(e)e.preventDefault();if(pendingLinkOpen){clearTimeout(pendingLinkOpen.timer);try{pendingLinkOpen.cleanup();}catch(_){}pendingLinkOpen=null;}let opened=false;function cleanup(){document.removeEventListener('visibilitychange',onVis);window.removeEventListener('blur',onBlur);window.removeEventListener('pagehide',onPH);}function onBlur(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}function onVis(){if(document.hidden){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}}function onPH(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}document.addEventListener('visibilitychange',onVis);window.addEventListener('blur',onBlur);window.addEventListener('pagehide',onPH);const timer=setTimeout(()=>{cleanup();pendingLinkOpen=null;if(!opened){markLinkHidden(scope,id,channel);showToast('Приложение не открылось — кнопка скрыта');if(typeof afterFail==='function')afterFail();}},2600);pendingLinkOpen={timer,cleanup};setTimeout(()=>{try{window.location.href=href;}catch(_){}},10);}
+/* ---------- Метро ---------- */
+function haversine(lat1,lon1,lat2,lon2){const R=6371000;const toRad=x=>x*Math.PI/180;const dLat=toRad(lat2-lat1),dLon=toRad(lon2-lon1);const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
+async function geocodeAddress(q){try{const res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'ru'}});if(!res.ok)return null;const data=await res.json();if(!data||!data.length)return null;return{lat:parseFloat(data[0].lat),lon:parseFloat(data[0].lon)};}catch(e){return null;}}
+async function getMoscowMetroStations(){try{const cached=localStorage.getItem(METRO_CACHE_KEY);if(cached){const arr=JSON.parse(cached);if(Array.isArray(arr)&&arr.length)return arr;}}catch(e){}try{const res=await fetch('https://api.hh.ru/metro/1');if(!res.ok)return[];const data=await res.json();const out=[];(data.lines||[]).forEach(line=>{(line.stations||[]).forEach(st=>{if(st.lat!=null&&st.lng!=null)out.push({name:st.name,lat:parseFloat(st.lat),lon:parseFloat(st.lng)});});});try{localStorage.setItem(METRO_CACHE_KEY,JSON.stringify(out));}catch(e){}return out;}catch(e){return[];}}
+function nearestStation(lat,lon,stations){let best=null,bestD=Infinity;stations.forEach(st=>{const d=haversine(lat,lon,st.lat,st.lon);if(d<bestD){bestD=d;best=st;}});return best?{name:best.name,distance:bestD}:null;}
+function setFormField(name,value){const el=modalBox.querySelector('[name="'+name+'"]');if(el)el.value=value;}
+async function findMetroForForm(){
+  const addrEl=modalBox.querySelector('[name="address"]');
+  const addr=addrEl?addrEl.value.trim():'';
+  if(!addr){showToast('Сначала введите адрес');return;}
+  const city=getProfile().city||'Москва';
+  const q=addr.toLowerCase().includes(city.toLowerCase())?addr:(city+', '+addr);
+  showToast('Ищу метро...');
+  let geo;
+  try{ geo=await geocodeAddress(q); }catch(e){ showToast('Геокодер: '+e.message); return; }
+  if(!geo){showToast('Адрес не найден (геокодер)');return;}
+  showToast('Адрес найден, гружу станции...');
+  let stations;
+  try{ stations=await getMoscowMetroStations(); }catch(e){ showToast('Метро: '+e.message); return; }
+  if(!stations||!stations.length){showToast('Не загружены станции метро');return;}
+  const st=nearestStation(geo.lat,geo.lon,stations);
+  if(!st){showToast('Станция не найдена');return;}
+  const dM=Math.round(st.distance);
+  const wMin=Math.max(1,Math.round(dM/83));
+  setFormField('metro',st.name);
+  setFormField('metroDistance',dM);
+  setFormField('metroWalk',wMin);
+  showToast('Метро: '+st.name+', '+dM+' м');
+}
 /* ---------- Данные + Supabase ---------- */
 function objectToRow(o){return{id:o.id,address:o.address||'',price:o.price||'',type:o.type||'flat',status:o.status||'active',color:o.color||'',district:o.district||'',rooms:o.rooms||'',area:o.area||'',floor:o.floor||'',floors:o.floors||'',commission:o.commission||'',keys_status:o.keysStatus||'',listing_url:o.listingUrl||'',metro:o.metro||'',metro_distance:o.metroDistance||'',metro_walk:o.metroWalk||'',owner_name:o.ownerName||'',owner_phone:o.ownerPhone||'',owner_max:o.ownerMax||'',owner_tg:o.ownerTg||'',tags:o.tags||[],note:o.note||'',photos:o.photos||[],price_history:o.priceHistory||[],created_at:o.createdAt||'',client_id:o.clientId||''};}
 function rowToObject(r){return{id:r.id,address:r.address,price:r.price,type:r.type,status:r.status,color:r.color,district:r.district,rooms:r.rooms,area:r.area,floor:r.floor,floors:r.floors,commission:r.commission,keysStatus:r.keys_status,listingUrl:r.listing_url,metro:r.metro,metroDistance:r.metro_distance,metroWalk:r.metro_walk,ownerName:r.owner_name,ownerPhone:r.owner_phone,ownerMax:r.owner_max,ownerTg:r.owner_tg,tags:r.tags||[],note:r.note,photos:r.photos||[],priceHistory:r.price_history||[],createdAt:r.created_at,clientId:r.client_id};}

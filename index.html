@@ -324,10 +324,21 @@ function loadDB(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const 
 function saveDBLocalOnly(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}catch(e){}}
 function saveDB(){
   saveDBLocalOnly();
-  sb.from('objects').upsert(db.objects.map(objectToRow)).then(({error})=>{if(error)showToast('Objects: '+error.message);});
-  sb.from('clients').upsert(db.clients.map(clientToRow)).then(({error})=>{if(error)showToast('Clients: '+error.message);});
-  sb.from('showings').upsert(db.showings.map(showingToRow)).then(({error})=>{if(error)showToast('Showings: '+error.message);});
-  sb.from('deals').upsert(db.deals.map(dealToRow)).then(({error})=>{if(error)showToast('Deals: '+error.message);});
+  const sync = (table, arr, toRow) => {
+    sb.from(table).upsert(arr.map(toRow)).then(({error})=>{
+      if(error){showToast(table+': '+error.message);return;}
+      const ids = arr.map(x=>x.id);
+      if(ids.length){
+        sb.from(table).delete().not('id','in','('+ids.map(i=>'"'+i+'"').join(',')+')').then(()=>{});
+      } else {
+        sb.from(table).delete().neq('id','__none__').then(()=>{});
+      }
+    });
+  };
+  sync('objects', db.objects, objectToRow);
+  sync('clients', db.clients, clientToRow);
+  sync('showings', db.showings, showingToRow);
+  sync('deals', db.deals, dealToRow);
 }
 function findById(arr,id){return arr.find(x=>String(x.id)===String(id));}
 function objectName(id){const o=findById(db.objects,id);return o?o.address:'';}

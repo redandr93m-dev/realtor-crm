@@ -163,7 +163,7 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
   <button class="btn btn-primary" id="pin-submit">Войти</button>
   <div id="pin-error" style="color:var(--danger);margin-top:8px;font-size:13px"></div>
 </div>
-  <div class="auth-screen" id="auth-screen" style="display:none">
+<div class="auth-screen" id="auth-screen" style="display:none">
   <h2>Вход</h2>
   <div class="field"><label>Email</label><input id="auth-email" type="email" placeholder="you@mail.ru"></div>
   <div class="field"><label>Пароль</label><input id="auth-password" type="password" placeholder="••••••••"></div>
@@ -200,6 +200,7 @@ const STORAGE_KEY='realtor_crm_v1',THEME_KEY='realtor_crm_theme',PIN_KEY='realto
 const SUPABASE_URL='https://evoagzirdipmqlopcnyd.supabase.co';
 const SUPABASE_KEY='sb_publishable_sRUUWLZp6NjkV0nnrkjB_A_nNN3uGG2';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window.onerror=function(msg,src,line){try{document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;z-index:9999;padding:8px;font-size:13px">ОШИБКА: '+msg+' (строка '+line+')</div>');}catch(e){}};
 const DEAL_STATUSES=[{key:'new',label:'Новый'},{key:'show',label:'Показ'},{key:'contract',label:'Договор'},{key:'closed',label:'Закрыт'}];
 const OBJECT_STATUSES=[{key:'active',label:'В продаже'},{key:'sold',label:'Продан'},{key:'archive',label:'В архиве'}];
 const OBJECT_TYPES=[{value:'flat',label:'Квартира'},{value:'house',label:'Дом'},{value:'land',label:'Участок'},{value:'commercial',label:'Коммерция'},{value:'other',label:'Другое'}];
@@ -275,18 +276,6 @@ async function shareProfileVCard(){const p=getProfile();if(!p.name&&!p.phone){sh
 function parseCommission(commissionStr,priceStr){const price=parsePrice(priceStr);const raw=String(commissionStr||'').trim();const sharePercent=getProfile().sharePercent||45;if(!raw)return{percent:0,amount:0,sharePercent,shareAmount:0};const num=parseInt(digitsOnly(raw)||'0',10);const hasPct=/%/.test(raw);const hasCur=/(?: |руб|₽|р\.)/i.test(raw);let percent=0,amount=0;if(hasPct||(!hasCur&&num<=100)){percent=num;amount=Math.round(price*percent/100);}else{amount=num;percent=price>0?Math.round(amount/price*1000)/10:0;}const shareAmount=Math.round(amount*sharePercent/100);return{percent,amount,sharePercent,shareAmount};}
 function formatCommissionLine(obj){const c=parseCommission(obj.commission,obj.amount!=null?obj.amount:obj.price);if(!c.amount&&!c.percent)return '';return `🏦 ${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽ · ${c.sharePercent}% = ${c.shareAmount.toLocaleString('ru-RU')} ₽`;}
 function updateCommissionHint(){const el=$('commission-hint');if(!el)return;const comm=(modalBox.querySelector('[name="commission"]')||{}).value||'';const price=(modalBox.querySelector('[name="price"]')||{}).value||'';if(!comm.trim()){el.textContent='';return;}const c=parseCommission(comm,price);el.textContent=`Агентство: ${c.percent}% = ${c.amount.toLocaleString('ru-RU')} ₽ · Ваша доля ${c.sharePercent}% = ${c.shareAmount.toLocaleString('ru-RU')} ₽`;}
-/* ---------- Скрытие мессенджеров ---------- */
-function getHiddenMap(){try{return JSON.parse(localStorage.getItem(HIDDEN_KEY)||'{}')||{};}catch(e){return{};}}
-function saveHiddenMap(m){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify(m));}catch(e){}}
-function hiddenKey(scope,id,ch){return scope+':'+id+':'+ch;}
-function isLinkHidden(scope,id,ch){return !!getHiddenMap()[hiddenKey(scope,id,ch)];}
-function markLinkHidden(scope,id,ch){const m=getHiddenMap();m[hiddenKey(scope,id,ch)]=Date.now();saveHiddenMap(m);}
-function unhideLinks(scope,id){const m=getHiddenMap();Object.keys(m).forEach(k=>{if(k.indexOf(scope+':'+id+':')===0)delete m[k];});saveHiddenMap(m);}
-function getHiddenFor(scope,id){const m=getHiddenMap(),p=scope+':'+id+':';return Object.keys(m).filter(k=>k.indexOf(p)===0).map(k=>k.slice(p.length));}
-function normWaPhone(phone){let d=digitsOnly(phone);if(!d)return '';if(d.length===11&&d.startsWith('8'))d='7'+d.slice(1);if(d.length===10)d='7'+d;return d;}
-function buildChannelLink(channel,entity){const phone=digitsOnly(entity&&entity.phone);const waP=normWaPhone(entity&&entity.phone);if(channel==='wa')return waP.length>=10?'https://wa.me/'+waP:'';if(channel==='vk'){const vk=String((entity&&entity.vk)||'').trim();if(!vk)return '';let p=vk.replace(/^https?:\/\//i,'').replace(/^vk\.com\//i,'').replace(/^vk\.ru\//i,'').replace(/^@/,'');return p?'vk://vk.com/'+p:'';}if(channel==='tg'){const tg=String((entity&&entity.tg)||'').trim();if(tg){const m=tg.match(/t\.me\/([A-Za-z0-9_]+)/i);if(m)return 'tg://resolve?domain='+m[1];const nick=tg.replace(/^@/,'').replace(/^https?:\/\//i,'');if(nick&&/^[A-Za-z0-9_]+$/.test(nick))return 'tg://resolve?domain='+nick;}return phone.length>=10?'tg://resolve?phone='+phone:'';}if(channel==='max'){const mx=String((entity&&entity.max)||'').trim();if(mx){if(/^https?:\/\//i.test(mx))return mx;if(/^(max\.ru|max\.me|web\.max\.ru)\//i.test(mx))return 'https://'+mx;return 'https://max.ru/'+mx.replace(/^@/,'');}return phone.length>=10?'https://max.ru/'+phone:'';}return '';}
-let pendingLinkOpen=null;
-function attemptOpenChannel(e,href,channel,scope,id,afterFail){if(!href)return;if(e)e.preventDefault();if(pendingLinkOpen){clearTimeout(pendingLinkOpen.timer);try{pendingLinkOpen.cleanup();}catch(_){}pendingLinkOpen=null;}let opened=false;function cleanup(){document.removeEventListener('visibilitychange',onVis);window.removeEventListener('blur',onBlur);window.removeEventListener('pagehide',onPH);}function onBlur(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}function onVis(){if(document.hidden){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}}function onPH(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}document.addEventListener('visibilitychange',onVis);window.addEventListener('blur',onBlur);window.addEventListener('pagehide',onPH);const timer=setTimeout(()=>{cleanup();pendingLinkOpen=null;if(!opened){markLinkHidden(scope,id,channel);showToast('Приложение не открылось — кнопка скрыта');if(typeof afterFail==='function')afterFail();}},2600);pendingLinkOpen={timer,cleanup};setTimeout(()=>{try{window.location.href=href;}catch(_){}},10);}
 /* ---------- Метро ---------- */
 function haversine(lat1,lon1,lat2,lon2){const R=6371000;const toRad=x=>x*Math.PI/180;const dLat=toRad(lat2-lat1),dLon=toRad(lon2-lon1);const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
 async function geocodeAddress(q){try{const res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'ru'}});if(!res.ok)return null;const data=await res.json();if(!data||!data.length)return null;return{lat:parseFloat(data[0].lat),lon:parseFloat(data[0].lon)};}catch(e){return null;}}
@@ -316,14 +305,27 @@ async function findMetroForForm(){
   setFormField('metroWalk',wMin);
   showToast('Метро: '+st.name+', '+dM+' м');
 }
+/* ---------- Скрытие мессенджеров ---------- */
+function getHiddenMap(){try{return JSON.parse(localStorage.getItem(HIDDEN_KEY)||'{}')||{};}catch(e){return{};}}
+function saveHiddenMap(m){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify(m));}catch(e){}}
+function hiddenKey(scope,id,ch){return scope+':'+id+':'+ch;}
+function isLinkHidden(scope,id,ch){return !!getHiddenMap()[hiddenKey(scope,id,ch)];}
+function markLinkHidden(scope,id,ch){const m=getHiddenMap();m[hiddenKey(scope,id,ch)]=Date.now();saveHiddenMap(m);}
+function unhideLinks(scope,id){const m=getHiddenMap();Object.keys(m).forEach(k=>{if(k.indexOf(scope+':'+id+':')===0)delete m[k];});saveHiddenMap(m);}
+function getHiddenFor(scope,id){const m=getHiddenMap(),p=scope+':'+id+':';return Object.keys(m).filter(k=>k.indexOf(p)===0).map(k=>k.slice(p.length));}
+function normWaPhone(phone){let d=digitsOnly(phone);if(!d)return '';if(d.length===11&&d.startsWith('8'))d='7'+d.slice(1);if(d.length===10)d='7'+d;return d;}
+function buildChannelLink(channel,entity){const phone=digitsOnly(entity&&entity.phone);const waP=normWaPhone(entity&&entity.phone);if(channel==='wa')return waP.length>=10?'https://wa.me/'+waP:'';if(channel==='vk'){const vk=String((entity&&entity.vk)||'').trim();if(!vk)return '';let p=vk.replace(/^https?:\/\//i,'').replace(/^vk\.com\//i,'').replace(/^vk\.ru\//i,'').replace(/^@/,'');return p?'vk://vk.com/'+p:'';}if(channel==='tg'){const tg=String((entity&&entity.tg)||'').trim();if(tg){const m=tg.match(/t\.me\/([A-Za-z0-9_]+)/i);if(m)return 'tg://resolve?domain='+m[1];const nick=tg.replace(/^@/,'').replace(/^https?:\/\//i,'');if(nick&&/^[A-Za-z0-9_]+$/.test(nick))return 'tg://resolve?domain='+nick;}return phone.length>=10?'tg://resolve?phone='+phone:'';}if(channel==='max'){const mx=String((entity&&entity.max)||'').trim();if(mx){if(/^https?:\/\//i.test(mx))return mx;if(/^(max\.ru|max\.me|web\.max\.ru)\//i.test(mx))return 'https://'+mx;return 'https://max.ru/'+mx.replace(/^@/,'');}return phone.length>=10?'https://max.ru/'+phone:'';}return '';}
+let pendingLinkOpen=null;
+function attemptOpenChannel(e,href,channel,scope,id,afterFail){if(!href)return;if(e)e.preventDefault();if(pendingLinkOpen){clearTimeout(pendingLinkOpen.timer);try{pendingLinkOpen.cleanup();}catch(_){}pendingLinkOpen=null;}let opened=false;function cleanup(){document.removeEventListener('visibilitychange',onVis);window.removeEventListener('blur',onBlur);window.removeEventListener('pagehide',onPH);}function onBlur(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}function onVis(){if(document.hidden){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}}function onPH(){opened=true;cleanup();if(pendingLinkOpen)pendingLinkOpen=null;}document.addEventListener('visibilitychange',onVis);window.addEventListener('blur',onBlur);window.addEventListener('pagehide',onPH);const timer=setTimeout(()=>{cleanup();pendingLinkOpen=null;if(!opened){markLinkHidden(scope,id,channel);showToast('Приложение не открылось — кнопка скрыта');if(typeof afterFail==='function')afterFail();}},2600);pendingLinkOpen={timer,cleanup};setTimeout(()=>{try{window.location.href=href;}catch(_){}},10);}
 /* ---------- Данные + Supabase ---------- */
-function objectToRow(o){return{id:o.id,address:o.address||'',price:o.price||'',type:o.type||'flat',status:o.status||'active',color:o.color||'',district:o.district||'',rooms:o.rooms||'',area:o.area||'',floor:o.floor||'',floors:o.floors||'',commission:o.commission||'',keys_status:o.keysStatus||'',listing_url:o.listingUrl||'',metro:o.metro||'',metro_distance:o.metroDistance||'',metro_walk:o.metroWalk||'',owner_name:o.ownerName||'',owner_phone:o.ownerPhone||'',owner_max:o.ownerMax||'',owner_tg:o.ownerTg||'',tags:o.tags||[],note:o.note||'',photos:o.photos||[],price_history:o.priceHistory||[],created_at:o.createdAt||'',client_id:o.clientId||''};}
+let CURRENT_USER_ID=null;
+function objectToRow(o){return{id:o.id,user_id:CURRENT_USER_ID,address:o.address||'',price:o.price||'',type:o.type||'flat',status:o.status||'active',color:o.color||'',district:o.district||'',rooms:o.rooms||'',area:o.area||'',floor:o.floor||'',floors:o.floors||'',commission:o.commission||'',keys_status:o.keysStatus||'',listing_url:o.listingUrl||'',metro:o.metro||'',metro_distance:o.metroDistance||'',metro_walk:o.metroWalk||'',owner_name:o.ownerName||'',owner_phone:o.ownerPhone||'',owner_max:o.ownerMax||'',owner_tg:o.ownerTg||'',tags:o.tags||[],note:o.note||'',photos:o.photos||[],price_history:o.priceHistory||[],created_at:o.createdAt||'',client_id:o.clientId||''};}
 function rowToObject(r){return{id:r.id,address:r.address,price:r.price,type:r.type,status:r.status,color:r.color,district:r.district,rooms:r.rooms,area:r.area,floor:r.floor,floors:r.floors,commission:r.commission,keysStatus:r.keys_status,listingUrl:r.listing_url,metro:r.metro,metroDistance:r.metro_distance,metroWalk:r.metro_walk,ownerName:r.owner_name,ownerPhone:r.owner_phone,ownerMax:r.owner_max,ownerTg:r.owner_tg,tags:r.tags||[],note:r.note,photos:r.photos||[],priceHistory:r.price_history||[],createdAt:r.created_at,clientId:r.client_id};}
-function clientToRow(c){return{id:c.id,name:c.name||'',phone:c.phone||'',type:c.type||'buyer',status:c.status||'new',source:c.source||'',budget:c.budget||'',vk:c.vk||'',max:c.max||'',tg:c.tg||'',birthday:c.birthday||'',last_contact:c.lastContact||'',tags:c.tags||[],note:c.note||'',linked_objects:c.linkedObjects||[],activities:c.activities||[]};}
+function clientToRow(c){return{id:c.id,user_id:CURRENT_USER_ID,name:c.name||'',phone:c.phone||'',type:c.type||'buyer',status:c.status||'new',source:c.source||'',budget:c.budget||'',vk:c.vk||'',max:c.max||'',tg:c.tg||'',birthday:c.birthday||'',last_contact:c.lastContact||'',tags:c.tags||[],note:c.note||'',linked_objects:c.linkedObjects||[],activities:c.activities||[]};}
 function rowToClient(r){return{id:r.id,name:r.name,phone:r.phone,type:r.type,status:r.status,source:r.source,budget:r.budget,vk:r.vk,max:r.max,tg:r.tg,birthday:r.birthday,lastContact:r.last_contact,tags:r.tags||[],note:r.note,linkedObjects:r.linked_objects||[],activities:r.activities||[]};}
-function showingToRow(s){return{id:s.id,date:s.date||'',time:s.time||'',duration:s.duration||'60',object_id:s.objectId||'',client_id:s.clientId||'',result:s.result||'',note:s.note||'',done:!!s.done};}
+function showingToRow(s){return{id:s.id,user_id:CURRENT_USER_ID,date:s.date||'',time:s.time||'',duration:s.duration||'60',object_id:s.objectId||'',client_id:s.clientId||'',result:s.result||'',note:s.note||'',done:!!s.done};}
 function rowToShowing(r){return{id:r.id,date:r.date,time:r.time,duration:r.duration,objectId:r.object_id,clientId:r.client_id,result:r.result,note:r.note,done:r.done};}
-function dealToRow(d){return{id:d.id,title:d.title||'',template:d.template||'sale',amount:d.amount||'',commission:d.commission||'',advance:d.advance||'',client_id:d.clientId||'',object_id:d.objectId||'',status:d.status||'new',payout_date:d.payoutDate||'',checklist:d.checklist||{dkp:false,egrn:false,receipt:false,keys:false},created_at:d.createdAt||''};}
+function dealToRow(d){return{id:d.id,user_id:CURRENT_USER_ID,title:d.title||'',template:d.template||'sale',amount:d.amount||'',commission:d.commission||'',advance:d.advance||'',client_id:d.clientId||'',object_id:d.objectId||'',status:d.status||'new',payout_date:d.payoutDate||'',checklist:d.checklist||{dkp:false,egrn:false,receipt:false,keys:false},created_at:d.createdAt||''};}
 function rowToDeal(r){return{id:r.id,title:r.title,template:r.template,amount:r.amount,commission:r.commission,advance:r.advance,clientId:r.client_id,objectId:r.object_id,status:r.status,payoutDate:r.payout_date,checklist:r.checklist||{dkp:false,egrn:false,receipt:false,keys:false},createdAt:r.created_at};}
 function loadDB(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object'){db.objects=Array.isArray(p.objects)?p.objects:[];db.clients=Array.isArray(p.clients)?p.clients:[];db.showings=Array.isArray(p.showings)?p.showings:[];db.deals=Array.isArray(p.deals)?p.deals:[];}}}catch(e){}
   sb.from('objects').select('*').then(({data})=>{if(data){db.objects=data.map(rowToObject);saveDBLocalOnly();render();}});
@@ -340,29 +342,21 @@ function saveDB(){
       await sb.from('clients').upsert(db.clients.map(clientToRow));
       await sb.from('showings').upsert(db.showings.map(showingToRow));
       await sb.from('deals').upsert(db.deals.map(dealToRow));
-
-      const del = async(table, arr)=>{
-        const ids = arr.map(x=>x.id);
+      const del=async(table,arr)=>{
+        const ids=arr.map(x=>x.id);
         if(ids.length===0){
           await sb.from(table).delete().neq('id','__none__');
-        } else {
-          const list = ids.map(i=>`"${i}"`).join(',');
+        }else{
+          const list=ids.map(i=>`"${i}"`).join(',');
           await sb.from(table).delete().not('id','in',`(${list})`);
         }
       };
-      await del('objects', db.objects);
-      await del('clients', db.clients);
-      await del('showings', db.showings);
-      await del('deals', db.deals);
-    }catch(e){
-      showToast('Sync: '+e.message);
-    }
+      await del('objects',db.objects);
+      await del('clients',db.clients);
+      await del('showings',db.showings);
+      await del('deals',db.deals);
+    }catch(e){showToast('Sync: '+e.message);}
   })();
-}
-  sync('objects', db.objects, objectToRow);
-  sync('clients', db.clients, clientToRow);
-  sync('showings', db.showings, showingToRow);
-  sync('deals', db.deals, dealToRow);
 }
 function findById(arr,id){return arr.find(x=>String(x.id)===String(id));}
 function objectName(id){const o=findById(db.objects,id);return o?o.address:'';}
@@ -376,7 +370,7 @@ function themeLabel(t){return t==='dark'?'🌙 Тёмная':(t==='auto'?'⚙️
 /* ---------- Фото ---------- */
 function compressImage(file,maxSide=900,quality=0.72){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(new Error('read'));r.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('img'));img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;if(w>h&&w>maxSide){h=Math.round(h*maxSide/w);w=maxSide;}else if(h>=w&&h>maxSide){w=Math.round(w*maxSide/h);h=maxSide;}const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);resolve(c.toDataURL('image/jpeg',quality));};img.src=r.result;};r.readAsDataURL(file);});}
 /* ---------- PIN ---------- */
-function checkPinGate(){const pin=localStorage.getItem(PIN_KEY);if(!pin)return;const lock=$('pin-lock');lock.style.display='flex';const submit=()=>{const v=$('pin-input').value.trim();if(v===pin){lock.style.display='none';$('pin-input').value='';$('pin-error').textContent='';bootAfterPin();}else{$('pin-error').textContent='Неверный PIN';}};$('pin-submit').onclick=submit;$('pin-input').onkeydown=(e)=>{if(e.key==='Enter')submit();};}
+function checkPinGate(){const pin=localStorage.getItem(PIN_KEY);if(!pin)return;const lock=$('pin-lock');lock.style.display='flex';const submit=()=>{const v=$('pin-input').value.trim();if(v===pin){lock.style.display='none';$('pin-input').value='';$('pin-error').textContent='';bootAfterLogin();}else{$('pin-error').textContent='Неверный PIN';}};$('pin-submit').onclick=submit;$('pin-input').onkeydown=(e)=>{if(e.key==='Enter')submit();};}
 /* ---------- Рендер ---------- */
 function render(){normalizeArray();const titles={home:'Главная',objects:'Объекты',clients:'Клиенты',calendar:'Календарь',deals:'Сделки',analytics:'Аналитика',more:'Ещё'};title.textContent=titles[activeTab]||'Помощник риелтора';$('btn-back').style.display=activeTab==='home'?'none':'flex';if(activeTab==='home'){selectMode=false;selectScope=null;selectedIds.clear();renderHome();}else if(activeTab==='objects')renderObjects();else if(activeTab==='clients')renderClients();else if(activeTab==='calendar')renderCalendar();else if(activeTab==='deals')renderDeals();else if(activeTab==='analytics')renderAnalyticsTab();else renderMore();updateHeaderAvatar();}
 function searchHtml(ph){return `<div class="search-box"><input id="search-input" type="search" placeholder="${ph}" value="${esc(searchQuery)}"></div>`;}
@@ -411,7 +405,7 @@ function renderDeals(){if(!db.deals.length){main.innerHTML=`<div class="empty">�
 /* ---------- Аналитика ---------- */
 function renderAnalyticsTab(){const cc=db.clients.length,sc=db.showings.length,dc=db.deals.length,closed=db.deals.filter(d=>d.status==='closed');const today=todayISO(),pc=Object.keys(photoCache).length;const c1=cc?Math.round(sc/cc*100):0,c2=sc?Math.round(dc/sc*100):0,c3=dc?Math.round(closed.length/dc*100):0;const cb=db.clients.map(c=>parsePrice(c.budget)).filter(x=>x>0);const ab=cb.length?Math.round(cb.reduce((a,b)=>a+b,0)/cb.length):0;const op=db.objects.map(o=>parsePrice(o.price)).filter(x=>x>0);const ap=op.length?Math.round(op.reduce((a,b)=>a+b,0)/op.length):0;const weeks=[];for(let i=5;i>=0;i--){const end=addDaysISO(today,-7*i),start=addDaysISO(end,-6);const cnt=db.showings.filter(s=>s.date&&s.date>=start&&s.date<=end).length;weeks.push({label:'−'+i+'н',cnt});}const mw=Math.max(1,...weeks.map(w=>w.cnt));const inc={};db.deals.forEach(d=>{if(d.status!=='closed')return;const pd=d.payoutDate||(d.createdAt?d.createdAt.slice(0,7):'');if(!pd)return;const m=pd.slice(0,7);const c=parseCommission(d.commission,d.amount);inc[m]=(inc[m]||0)+(c.shareAmount||0);});const monthsHtml=Object.keys(inc).sort().slice(-6).map(m=>`<div class="meta">${esc(m)}: <b>${inc[m].toLocaleString('ru-RU')} ₽</b></div>`).join('')||'<div class="meta">Пока нет закрытых сделок</div>';main.innerHTML=`<div class="more-card"><div class="section-title" style="margin-top:0">Статистика</div><div class="meta">Объектов: ${db.objects.length} (в продаже: ${db.objects.filter(o=>(o.status||'active')==='active').length})</div><div class="meta">Клиентов: ${db.clients.length}</div><div class="meta">Показов: ${db.showings.length} (сегодня: ${db.showings.filter(s=>s.date===today&&!s.done).length})</div><div class="meta">Сделок: ${db.deals.length} (закрыто: ${closed.length})</div><div class="meta">Фото в базе: ${pc}</div></div><div class="more-card"><div class="section-title" style="margin-top:0">Конверсии</div><div class="analytics-grid"><div class="analytics-tile"><div class="value">${c1}%</div><div class="label">Клиенты → показы</div></div><div class="analytics-tile"><div class="value">${c2}%</div><div class="label">Показы → сделки</div></div><div class="analytics-tile"><div class="value">${c3}%</div><div class="label">Сделки → закрыты</div></div><div class="analytics-tile"><div class="value">${ab?Math.round(ab/1000000*10)/10+'M':'—'}</div><div class="label">Средний бюджет</div></div><div class="analytics-tile"><div class="value">${ap?Math.round(ap/1000000*10)/10+'M':'—'}</div><div class="label">Средняя цена</div></div></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Показы по неделям</div><div class="bar-chart">${weeks.map(w=>`<div class="bar" style="height:${(w.cnt/mw*100).toFixed(1)}%"><div class="bar-label">${w.cnt}</div></div>`).join('')}</div><div class="meta" style="margin-top:22px;font-size:11px">${weeks.map(w=>esc(w.label)).join(' · ')}</div></div><div class="more-card"><div class="section-title" style="margin-top:0">Доход по месяцам</div>${monthsHtml}</div>`;}
 /* ---------- Ещё ---------- */
-function renderMore(){const theme=currentTheme();const installBtn=deferredPrompt?`<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`:`<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;const pinSet=!!localStorage.getItem(PIN_KEY);const p=getProfile();const pl=[p.name,p.phone].filter(Boolean).join(' · ')||'не заполнен';const todos=getTodos();const today=todayISO();const todoHtml=todos.length?todos.map(t=>{const overdue=!t.done&&t.date&&t.date<today;return `<div class="activity-row" style="${overdue?'border-left:3px solid #D9534F':''};display:flex;align-items:center;gap:8px"><input type="checkbox" ${t.done?'checked':''} data-action="todo-toggle" data-id="${esc(t.id)}" style="width:18px;height:18px"><span style="${t.done?'text-decoration:line-through;opacity:.5':''};flex:1">${overdue?'⚠️ ':''}${esc(t.text)}${t.date?' · '+esc(formatDateRu(t.date)):''}</span><button class="link-btn small" data-action="todo-delete" data-id="${esc(t.id)}">✕</button></div>`;}).join(''):'<div class="meta">Задач нет</div>';main.innerHTML=`<div class="more-card"><div class="section-title" style="margin-top:0">Мой профиль</div><div class="meta">${esc(pl)}</div><div class="meta">Доля комиссии: ${p.sharePercent}%</div><div class="more-actions"><button class="btn btn-secondary" data-action="edit-profile">✎ Редактировать профиль</button><button class="btn btn-primary" data-action="share-profile">📇 Поделиться контактом (vCard)</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Задачи</div>${todoHtml}<div class="more-actions"><button class="btn btn-secondary" data-action="todo-add">➕ Добавить задачу</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Внешний вид</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-theme">${themeLabel(theme)}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Безопасность</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-pin">${pinSet?'🔓 Снять PIN':'🔒 Установить PIN'}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Инструменты</div><div class="more-actions"><button class="btn btn-secondary" data-action="open-mortgage">🏦 Ипотечный калькулятор</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Данные</div><div class="meta">Всё хранится в браузере и синхронизируется с Supabase.</div><div class="more-actions">${installBtn}<button class="btn btn-secondary" data-action="more-export">💾 Экспорт всех данных (JSON)</button><button class="btn btn-secondary" data-action="more-export-csv">📊 Экспорт объектов (CSV)</button><button class="btn btn-secondary" data-action="more-export-csv-clients">📊 Экспорт клиентов (CSV)</button><button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button><button class="btn btn-secondary" data-action="more-share">🔗 Поделиться приложением</button><button class="btn btn-secondary" data-action="more-send-selection">📤 Отправить подборку клиенту</button><button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">О приложении</div><div class="meta">Помощник риелтора • PWA • работает офлайн</div></div>`;}
+function renderMore(){const theme=currentTheme();const installBtn=deferredPrompt?`<button class="btn btn-primary" data-action="more-install">📲 Установить приложение</button>`:`<button class="btn btn-secondary" data-action="more-install">📲 Как установить приложение</button>`;const pinSet=!!localStorage.getItem(PIN_KEY);const p=getProfile();const pl=[p.name,p.phone].filter(Boolean).join(' · ')||'не заполнен';const todos=getTodos();const today=todayISO();const todoHtml=todos.length?todos.map(t=>{const overdue=!t.done&&t.date&&t.date<today;return `<div class="activity-row" style="${overdue?'border-left:3px solid #D9534F':''};display:flex;align-items:center;gap:8px"><input type="checkbox" ${t.done?'checked':''} data-action="todo-toggle" data-id="${esc(t.id)}" style="width:18px;height:18px"><span style="${t.done?'text-decoration:line-through;opacity:.5':''};flex:1">${overdue?'⚠️ ':''}${esc(t.text)}${t.date?' · '+esc(formatDateRu(t.date)):''}</span><button class="link-btn small" data-action="todo-delete" data-id="${esc(t.id)}">✕</button></div>`;}).join(''):'<div class="meta">Задач нет</div>';main.innerHTML=`<div class="more-card"><div class="section-title" style="margin-top:0">Мой профиль</div><div class="meta">${esc(pl)}</div><div class="meta">Доля комиссии: ${p.sharePercent}%</div><div class="more-actions"><button class="btn btn-secondary" data-action="edit-profile">✎ Редактировать профиль</button><button class="btn btn-primary" data-action="share-profile">📇 Поделиться контактом (vCard)</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Задачи</div>${todoHtml}<div class="more-actions"><button class="btn btn-secondary" data-action="todo-add">➕ Добавить задачу</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Внешний вид</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-theme">${themeLabel(theme)}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Безопасность</div><div class="more-actions"><button class="btn btn-secondary" data-action="toggle-pin">${pinSet?'🔓 Снять PIN':'🔒 Установить PIN'}</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Инструменты</div><div class="more-actions"><button class="btn btn-secondary" data-action="open-mortgage">🏦 Ипотечный калькулятор</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">Данные</div><div class="meta">Всё хранится в браузере и синхронизируется с Supabase.</div><div class="more-actions">${installBtn}<button class="btn btn-secondary" data-action="more-export">💾 Экспорт всех данных (JSON)</button><button class="btn btn-secondary" data-action="more-export-csv">📊 Экспорт объектов (CSV)</button><button class="btn btn-secondary" data-action="more-export-csv-clients">📊 Экспорт клиентов (CSV)</button><button class="btn btn-secondary" data-action="more-import">📂 Импорт данных из файла</button><button class="btn btn-secondary" data-action="more-share">🔗 Поделиться приложением</button><button class="btn btn-secondary" data-action="more-send-selection">📤 Отправить подборку клиенту</button><button class="btn btn-danger" data-action="logout">🚪 Выйти из аккаунта</button><button class="btn btn-danger" data-action="more-clear">🗑 Очистить все данные</button></div></div><div class="more-card"><div class="section-title" style="margin-top:0">О приложении</div><div class="meta">Помощник риелтора • PWA • работает офлайн</div></div>`;}
 /* ---------- Формы ---------- */
 function openForm({title:formTitle,fields,values,onSubmit,onDelete,withPhotos=false,customTopHtml=null}){photoDraft=withPhotos?[...((values&&values.photos)||[])]:null;photoOriginal=withPhotos?[...((values&&values.photos)||[])]:null;photoAddedInDraft=[];const hasMetro=fields.some(f=>f.name==='metro');const html=`<h2>${esc(formTitle)}</h2><form id="modal-form">${customTopHtml||''}${withPhotos?`<div class="photos-editor"><label style="display:block;font-size:13px;color:var(--muted);margin-bottom:4px">Фото объекта</label><div class="photo-grid" id="photo-grid"></div><button type="button" class="photo-add-btn" id="photo-add-btn" style="margin-top:8px">📷 Добавить фото</button></div>`:''}${fields.map(f=>{if(f.checklist)return '';const val=values&&values[f.name]!=null?values[f.name]:(f.defaultValue||'');let prefix='';if(f.name==='metro'&&!f.noFinder)prefix=`<button type="button" class="btn btn-secondary" id="metro-find-btn" style="width:100%;margin-bottom:8px">🚇 Найти метро по адресу</button>`;if(f.type==='select')return prefix+`<div class="field"><label>${esc(f.label)}</label><select name="${esc(f.name)}" ${f.required?'required':''}>${(f.options||[]).map(o=>`<option value="${esc(o.value)}" ${String(o.value)===String(val)?'selected':''}>${esc(o.label)}</option>`).join('')}</select></div>`;if(f.type==='textarea')return prefix+`<div class="field"><label>${esc(f.label)}</label><textarea name="${esc(f.name)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${esc(val)}</textarea>${f.voice?'<button type="button" class="voice-btn" data-voice-target="'+esc(f.name)+'">🎤 Голосом</button>':''}</div>`;let hint='';if(f.name==='commission')hint=`<div class="meta" id="commission-hint" style="margin-top:4px"></div>`;return prefix+`<div class="field"><label>${esc(f.label)}</label><input name="${esc(f.name)}" type="${esc(f.type||'text')}" value="${esc(val)}" ${f.required?'required':''} placeholder="${esc(f.placeholder||'')}">${hint}</div>`;}).join('')}${fields.some(f=>f.checklist)?'<div id="checklist-slot"></div>':''}<div class="modal-actions"><button type="button" class="btn btn-secondary" id="modal-cancel">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>${onDelete?`<div class="modal-actions"><button type="button" class="btn btn-danger" id="modal-delete">Удалить</button></div>`:''}</form>`;modalBox.innerHTML=html;modal.classList.add('open');if(withPhotos)drawPhotoGrid();if(fields.some(f=>f.checklist))drawChecklist(values&&values.checklist);bindVoiceButtons();if(hasMetro&&$('metro-find-btn'))$('metro-find-btn').onclick=findMetroForForm;if($('commission-hint')){const ce=modalBox.querySelector('[name="commission"]');const pe=modalBox.querySelector('[name="price"]')||modalBox.querySelector('[name="amount"]');if(ce)ce.addEventListener('input',updateCommissionHint);if(pe)pe.addEventListener('input',updateCommissionHint);updateCommissionHint();}$('modal-cancel').onclick=()=>{closeModal();};const formEl=$('modal-form');formEl.onsubmit=(e)=>{e.preventDefault();const fd=new FormData(formEl);const data={};fields.forEach(f=>{if(f.checklist){data.checklist=readChecklist();return;}data[f.name]=(fd.get(f.name)||'').toString().trim();});if(withPhotos){data.photos=[...photoDraft];const removed=(photoOriginal||[]).filter(id=>!photoDraft.includes(id));removed.forEach(id=>{delete photoCache[id];idbDeletePhoto(id);});photoDraft=null;photoOriginal=null;photoAddedInDraft=[];}let ok=true;if(onSubmit){const r=onSubmit(data);if(r===false)ok=false;}if(!ok)return;closeModal();saveDB();render();};if(onDelete&&$('modal-delete')){$('modal-delete').onclick=()=>{if(confirm('Удалить запись?')){onDelete();closeModal();saveDB();render();}};}}
 function closeModal(){if(photoAddedInDraft&&photoAddedInDraft.length){photoAddedInDraft.forEach(id=>{delete photoCache[id];idbDeletePhoto(id);});}photoAddedInDraft=[];photoDraft=null;photoOriginal=null;modal.classList.remove('open');modalBox.innerHTML='';}
@@ -504,6 +498,7 @@ main.addEventListener('click',(e)=>{
   else if(action==='more-export-csv-clients')exportClientsCSV();
   else if(action==='more-import')$('import-file').click();
   else if(action==='more-share'){const url=location.href;if(navigator.share)navigator.share({title:'Помощник риелтора',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Ссылка скопирована')).catch(()=>{});}
+  else if(action==='logout'){if(confirm('Выйти из аккаунта?')){sb.auth.signOut();}}
   else if(action==='more-clear'){if(confirm('Удалить все данные?')){db={objects:[],clients:[],showings:[],deals:[]};idbClearPhotos();photoCache={};saveDB();render();showToast('Данные очищены');}}
   else if(action==='more-install'){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;render();});}else alert('Chrome ⋮ → «Установить приложение».');}
   else if(action==='more-send-selection'){openSendSelectionModal();}
@@ -548,44 +543,80 @@ window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredP
 if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js');reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){showToast('Доступно обновление — перезагрузите');}});});}catch(e){}});}
 if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(currentTheme()==='auto')applyTheme('auto');});}
 /* ---------- Старт ---------- */
-async function bootAfterPin(){applyTheme(currentTheme());loadSortPrefs();loadDB();normalizeArray();try{mediaDB=await openMediaDB();const photos=await idbGetAllPhotos();photos.forEach(p=>{photoCache[p.id]=p.dataUrl;});}catch(e){console.warn(e);}render();setTimeout(()=>{checkReminders();autoBackupCheck();},600);}
-function showAuthScreen(){$('auth-screen').style.display='flex';}
-function hideAuthScreen(){$('auth-screen').style.display='none';}
-$('auth-login').onclick=async()=>{
-  const email=$('auth-email').value.trim(), pass=$('auth-password').value;
-  if(!email||!pass){$('auth-error').textContent='Заполните email и пароль';return;}
-  $('auth-error').textContent='';
-  const {error}=await sb.auth.signInWithPassword({email,password:pass});
-  if(error){$('auth-error').textContent=error.message;return;}
-  hideAuthScreen();
-  bootAfterLogin();
-};
-$('auth-signup').onclick=async()=>{
-  const email=$('auth-email').value.trim(), pass=$('auth-password').value;
-  if(!email||!pass){$('auth-error').textContent='Заполните email и пароль';return;}
-  $('auth-error').textContent='';
-  const {error}=await sb.auth.signUp({email,password:pass});
-  if(error){$('auth-error').textContent=error.message;return;}
-  showToast('Проверьте почту и перейдите по ссылке');
-};
+async function bootAfterPin(){
+  applyTheme(currentTheme());
+  loadSortPrefs();
+  loadDB();
+  normalizeArray();
+  try{
+    mediaDB=await openMediaDB();
+    const photos=await idbGetAllPhotos();
+    photos.forEach(p=>{photoCache[p.id]=p.dataUrl;});
+  }catch(e){console.warn(e);}
+  render();
+  setTimeout(()=>{checkReminders();autoBackupCheck();},600);
+}
+function showAuthScreen(){
+  const el=document.getElementById('auth-screen');
+  if(el)el.style.display='flex';
+}
+function hideAuthScreen(){
+  const el=document.getElementById('auth-screen');
+  if(el)el.style.display='none';
+}
 async function bootAfterLogin(){
   const pin=localStorage.getItem(PIN_KEY);
   if(pin){checkPinGate();}else{bootAfterPin();}
 }
+(function bindAuthUI(){
+  const loginBtn=document.getElementById('auth-login');
+  const signupBtn=document.getElementById('auth-signup');
+  if(loginBtn)loginBtn.onclick=async()=>{
+    const email=$('auth-email').value.trim(), pass=$('auth-password').value;
+    if(!email||!pass){$('auth-error').textContent='Заполните email и пароль';return;}
+    $('auth-error').textContent='';
+    const {error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error){$('auth-error').textContent=error.message;return;}
+    hideAuthScreen();
+    bootAfterLogin();
+  };
+  if(signupBtn)signupBtn.onclick=async()=>{
+    const email=$('auth-email').value.trim(), pass=$('auth-password').value;
+    if(!email||!pass){$('auth-error').textContent='Заполните email и пароль';return;}
+    $('auth-error').textContent='';
+    const {error}=await sb.auth.signUp({email,password:pass});
+    if(error){$('auth-error').textContent=error.message;return;}
+    showToast('Проверьте почту и перейдите по ссылке');
+  };
+})();
 async function startApp(){
+  showAuthScreen();
   try{
-    showAuthScreen();
-    const {data,error}=await sb.auth.getSession();
-    if(error){ $('auth-error').textContent='getSession: '+error.message; return; }
-    if(data && data.session){ hideAuthScreen(); bootAfterLogin(); }
+    const res=await sb.auth.getSession();
+    if(res && res.data && res.data.session){
+      const user=res.data.session.user;
+      CURRENT_USER_ID=user?user.id:null;
+      hideAuthScreen();
+      bootAfterLogin();
+    }
   }catch(e){
-    $('auth-error').textContent='Ошибка: '+e.message;
+    const errEl=document.getElementById('auth-error');
+    if(errEl)errEl.textContent='Ошибка соединения: '+e.message;
   }
 }
-sb.auth.onAuthStateChange((event)=>{
-  if(event==='SIGNED_IN'){hideAuthScreen();bootAfterLogin();}
-  if(event==='SIGNED_OUT'){showAuthScreen();}
-});
+if(sb && sb.auth && sb.auth.onAuthStateChange){
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'){
+      CURRENT_USER_ID=session&&session.user?session.user.id:null;
+      hideAuthScreen();
+      bootAfterLogin();
+    }
+    if(event==='SIGNED_OUT'){
+      CURRENT_USER_ID=null;
+      showAuthScreen();
+    }
+  });
+}
 startApp();
 </script>
 </body>

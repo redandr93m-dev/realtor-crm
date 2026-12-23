@@ -152,6 +152,8 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
 .undo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#1F2A24;color:#fff;padding:10px 14px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:85;display:flex;gap:12px;align-items:center;max-width:90vw}
 .undo-toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .undo-toast button{background:transparent;border:0;color:#8EE0B6;font-weight:800;font-family:inherit;font-size:13px;cursor:pointer}
+.auth-screen{position:fixed;inset:0;background:var(--bg);z-index:250;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+.auth-screen h2{margin:0 0 16px;text-align:center}
 </style>
 </head>
 <body>
@@ -160,6 +162,14 @@ main{flex:1;padding:8px 16px 24px;overflow-x:hidden}
   <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
   <button class="btn btn-primary" id="pin-submit">Войти</button>
   <div id="pin-error" style="color:var(--danger);margin-top:8px;font-size:13px"></div>
+</div>
+  <div class="auth-screen" id="auth-screen" style="display:none">
+  <h2>Вход</h2>
+  <div class="field"><label>Email</label><input id="auth-email" type="email" placeholder="you@mail.ru"></div>
+  <div class="field"><label>Пароль</label><input id="auth-password" type="password" placeholder="••••••••"></div>
+  <div id="auth-error" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
+  <button class="btn btn-primary" id="auth-login" style="width:100%">Войти</button>
+  <button class="btn btn-secondary" id="auth-signup" style="width:100%;margin-top:8px">Зарегистрироваться</button>
 </div>
 <div id="app">
   <header>
@@ -539,7 +549,38 @@ if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{co
 if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(currentTheme()==='auto')applyTheme('auto');});}
 /* ---------- Старт ---------- */
 async function bootAfterPin(){applyTheme(currentTheme());loadSortPrefs();loadDB();normalizeArray();try{mediaDB=await openMediaDB();const photos=await idbGetAllPhotos();photos.forEach(p=>{photoCache[p.id]=p.dataUrl;});}catch(e){console.warn(e);}render();setTimeout(()=>{checkReminders();autoBackupCheck();},600);}
-function startApp(){const pin=localStorage.getItem(PIN_KEY);if(pin){checkPinGate();}else{bootAfterPin();}}
+function showAuthScreen(){$('auth-screen').style.display='flex';}
+function hideAuthScreen(){$('auth-screen').style.display='none';}
+$('auth-login').onclick=async()=>{
+  const email=$('auth-email').value.trim(), pass=$('auth-password').value;
+  if(!email||!pass){$('auth-error').textContent='Заполните email и пароль';return;}
+  $('auth-error').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error){$('auth-error').textContent=error.message;return;}
+  hideAuthScreen();
+  bootAfterLogin();
+};
+$('auth-signup').onclick=async()=>{
+  const email=$('auth-email').value.trim(), pass=$('auth-password').value;
+  if(!email||!pass){$('auth-error').textContent='Заполните email и пароль';return;}
+  $('auth-error').textContent='';
+  const {error}=await sb.auth.signUp({email,password:pass});
+  if(error){$('auth-error').textContent=error.message;return;}
+  showToast('Проверьте почту и перейдите по ссылке');
+};
+async function bootAfterLogin(){
+  const pin=localStorage.getItem(PIN_KEY);
+  if(pin){checkPinGate();}else{bootAfterPin();}
+}
+async function startApp(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){hideAuthScreen();bootAfterLogin();}
+  else{showAuthScreen();}
+}
+sb.auth.onAuthStateChange((event)=>{
+  if(event==='SIGNED_IN'){hideAuthScreen();bootAfterLogin();}
+  if(event==='SIGNED_OUT'){showAuthScreen();}
+});
 startApp();
 </script>
 </body>

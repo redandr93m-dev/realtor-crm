@@ -573,9 +573,14 @@ async function bootAfterLogin(){
   if(pin){checkPinGate();}else{bootAfterPin();}
 }
 async function startApp(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){hideAuthScreen();bootAfterLogin();}
-  else{showAuthScreen();}
+  try{
+    showAuthScreen();
+    const {data,error}=await sb.auth.getSession();
+    if(error){ $('auth-error').textContent='getSession: '+error.message; return; }
+    if(data && data.session){ hideAuthScreen(); bootAfterLogin(); }
+  }catch(e){
+    $('auth-error').textContent='Ошибка: '+e.message;
+  }
 }
 sb.auth.onAuthStateChange((event)=>{
   if(event==='SIGNED_IN'){hideAuthScreen();bootAfterLogin();}

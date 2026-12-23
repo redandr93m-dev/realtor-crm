@@ -324,17 +324,31 @@ function loadDB(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const 
 function saveDBLocalOnly(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}catch(e){}}
 function saveDB(){
   saveDBLocalOnly();
-  const sync = (table, arr, toRow) => {
-    sb.from(table).upsert(arr.map(toRow)).then(({error})=>{
-      if(error){showToast(table+': '+error.message);return;}
-      const ids = arr.map(x=>x.id);
-      if(ids.length){
-        sb.from(table).delete().not('id','in','('+ids.map(i=>'"'+i+'"').join(',')+')').then(()=>{});
-      } else {
-        sb.from(table).delete().neq('id','__none__').then(()=>{});
-      }
-    });
-  };
+  (async()=>{
+    try{
+      await sb.from('objects').upsert(db.objects.map(objectToRow));
+      await sb.from('clients').upsert(db.clients.map(clientToRow));
+      await sb.from('showings').upsert(db.showings.map(showingToRow));
+      await sb.from('deals').upsert(db.deals.map(dealToRow));
+
+      const del = async(table, arr)=>{
+        const ids = arr.map(x=>x.id);
+        if(ids.length===0){
+          await sb.from(table).delete().neq('id','__none__');
+        } else {
+          const list = ids.map(i=>`"${i}"`).join(',');
+          await sb.from(table).delete().not('id','in',`(${list})`);
+        }
+      };
+      await del('objects', db.objects);
+      await del('clients', db.clients);
+      await del('showings', db.showings);
+      await del('deals', db.deals);
+    }catch(e){
+      showToast('Sync: '+e.message);
+    }
+  })();
+}
   sync('objects', db.objects, objectToRow);
   sync('clients', db.clients, clientToRow);
   sync('showings', db.showings, showingToRow);

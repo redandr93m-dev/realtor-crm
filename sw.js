@@ -1,32 +1,29 @@
-const CACHE = 'realtor-crm-v22';
-const ASSETS = ['./', './index.html', './manifest.json', './icon2.svg'];
+const КЭШ = 'realtor-crm-v23';
+const АКТИВЫ = ['./', './index.html', './manifest.json', './icon2.svg'];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+self.addEventListener('установить', (событие) => {
+  событие.waitUntil(
+    кэши.открыть(КЭШ).then(кэш => кэш.addAll(АКТИВЫ)).затем(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+self.addEventListener('activate', (событие) => {
+  событие.waitUntil(
+    кэши.ключи()
+      .затем(ключи => Обещание.все(ключи.фильтр(к => к !== КЭШ).карта(к => кэши.удалить(к))))
+      .затем(() => self.клиенты.утверждение())
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type === 'basic') {
-          const copy = resp.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      }).catch(() => cached || caches.match('./index.html'));
-      return cached || network;
-    })
+self.addEventListener('fetch', (событие) => {
+  если (событие.запрос.метод !== 'GET') возврат;
+  событие.respondWith(
+    получить(событие.запрос).then(ответ => {
+      const кэшировано = ответ.клон();
+      если (ответ && ответ.статус === 200 && ответ.тип === 'базовый') {
+        кэши.открыть(КЭШ).затем(кэш => кэш.поместить(событие.запрос, кэшировано));
+      }
+      return ответ;
+    }).catch(() => кэши.сопоставление(событие.запрос).then(ответ => ответ || кэши.сопоставление('./index.html'))));
   );
 });
